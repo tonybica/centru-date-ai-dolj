@@ -27,7 +27,7 @@
       hero: { t: [6, 0, -12], dist: fit(44), az: -2.4, pol: 1.3 },                                                       // privire joasa dinspre nord-vest: curtea instalatiilor in fata, hala noua, apoi baza si dealurile in spate
       building: { t: [6, 2, -12], dist: fit(52), az: -2.45, pol: 1.0 },
       inside: { t: [(xE + xO) / 2 - W * 0.08, 1, 0], dist: fit(Math.max(W * 0.46, D * 0.9)), az: 0.5, pol: 0.66 },
-      power: { t: [(cS[0] + xInG) / 2 - 1, 2, (cS[1] + zNw) / 2 + 1], dist: fit(Math.max(Math.hypot(cS[0] - xInG, cS[1] - zNw) * 0.66 + 6, 34)), az: -2.25, pol: 0.98 },      // postul vechi, santul, generatorul si tabloul de sosire
+      power: { t: [(cS[0] + xInG) / 2 + 2, 2, (cS[1] + zNw) / 2 + 2], dist: fit(Math.max(Math.hypot(cS[0] - xInG, cS[1] - zNw) * 0.56 + 5, 30)), az: -2.72, pol: 0.98 },      // postul vechi, santul, generatorul si tabloul de sosire
       cooling: { t: [cC[0] - 1, 1.5, (cC[1] + zNw) / 2 + 1], dist: fit(Math.max(cC[2] + 6, 24)), az: -2.45, pol: 1.12 },
       pv: { t: [38, 0, 85], dist: fit(165), az: -1.3, pol: 0.85 },                                                        // hala noua si halele cu panouri din jurul ei
       bess: cB ? { t: [cB[0], 1, cB[1]], dist: fit(Math.max(cB[2], 26) * 0.9), az: -2.6, pol: 1.0 } : null,
@@ -45,7 +45,7 @@
     camera.near = 0.6 * k; camera.far = RR * 40; camera.updateProjectionMatrix();
     scene.fog.near = RR * 3.5; scene.fog.far = RR * 15;
     if (sky) sky.scale.setScalar(RR * 20);
-    parts = { plat: platG, slabG: slabG, gasG: gasG, fenceG: fenceG, siteG: siteG, carsG: carsG, peopleG: peopleG, lampG: lampG, sub: sub, lineG: lineG, incG: incG, cabB: cabB, markG: markG, pvHall: pv_hall, pvWall: pv_wall, floorM: floorG, wallGroup: wallGroup, partG: partG, elec: elec, itg: itg, itx: itx,
+    parts = { plat: platG, platF: platFG, slabG: slabG, gasG: gasG, fenceG: fenceG, siteG: siteG, carsG: carsG, peopleG: peopleG, lampG: lampG, sub: sub, lineG: lineG, incG: incG, cabB: cabB, markG: markG, pvHall: pv_hall, pvWall: pv_wall, floorM: floorG, wallGroup: wallGroup, partG: partG, elec: elec, itg: itg, itx: itx,
       cool: cool, gen: gen, rk: rk, rk2: rk2, n1: n1, n2: n2, rack: rackD, tables: tables, inv: inv, pvG: pvG, nT: nT, bess: bess, bessI: bessI, nB: nB, fg: fg, cloudG: cloudG, shell: 1, roofB: 1, partK: 1 };
     batch.flush(); applyTags();
     shF.x = 1e9;

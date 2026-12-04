@@ -128,9 +128,9 @@
     for (i = 0; i < 3; i++) fatHoop(platG, xO + 0.3 + i * 0.7 + ha_px, 0.2, D / 2 + 1.25 + ha_pz);
     fatBike(platG, xO + 1.12 + ha_px, 0.2, D / 2 + 1.2 + ha_pz);
     // umbra de contact de la piciorul peretilor lungi
-    ao(platG, W, 3.2, ha_px, 0.207, D / 2 + ha_pz, 1); ao(platG, W, 3.2, ha_px, 0.207, -D / 2 + ha_pz, 1);
+    ao(platFG, W, 3.2, 0, 0.207, D / 2, 1); ao(platFG, W, 3.2, 0, 0.207, -D / 2, 1);                               // umbra de la piciorul peretilor: apare dupa ce betonul e gata, nu se intinde odata cu el
     // doi oameni: unul vine de la parcare spre intrare, altul langa usa de incarcare
     person(peopleG, xEnt - 3.4, 0.2, D / 2 + 2.3); person(peopleG, xD + 2.9, 0.2, D / 2 + 1.7);
-    // in curtea instalatiilor: masina de serviciu parcata langa locul macaralei si un tehnician la usa de pe nord
-    (function () { var g = grp(carsG); g.position.y = -0.03; car(g, accX0 - 2.1, platZ0 + 9, 4); })();
+    // in curtea instalatiilor: masina de serviciu pe locul ei de parcare si un tehnician la usa de pe nord
+    (function () { var g = grp(carsG); g.position.y = -0.03; car(g, svcX + svcW / 2, (svcZ0 + svcZ1) / 2 + 0.1, 4); })();
     person(peopleG, ha_xT + 1.7, 0.2, -D / 2 - 2.6);

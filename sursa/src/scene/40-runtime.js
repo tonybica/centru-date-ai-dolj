@@ -16,14 +16,16 @@
     f = b[0]; k0 = Math.min(1, f / 0.4); k1 = Math.max(0, Math.min(1, (f - 0.4) / 0.6));
     p.slabG.visible = k0 > 0.01; p.slabG.scale.x = Math.max(0.02, k0);
     p.plat.visible = k1 > 0.01; p.plat.scale.x = Math.max(0.02, k1); p.markG.visible = f < 0.999;
+    p.platF.visible = k1 >= 0.999;                                                                         // aleea de acces si marcajele vopsite vin dupa ce betonul platformei e gata
     hf = b[2] >= 0.999 && k1 >= 0.999 ? 1 : Math.min(b[2], k1);
     p.shell = Math.min(1, hf / 0.55); p.roofB = Math.max(0, Math.min(1, (hf - 0.55) / 0.27)); p.partK = Math.max(0, Math.min(1, (hf - 0.82) / 0.18));
     p.floorM.visible = p.shell >= 0.999;                                                                   // pana se inchid peretii se vede placa de beton; apoi podeaua tehnica
     f = b[1]; n = p.lineG.children.length;                                                                 // postul vechi (p.sub) exista dinainte: nu se atinge
     for (i = 0; i < n; i++) { c = p.lineG.children[i]; s = c.userData.seg; var ff = Math.max(0, Math.min(1, (f - s[0]) / Math.max(1e-4, s[1] - s[0]))); c.visible = ff > 0.004; c.scale[s[2]] = Math.max(0.004, ff); }
     p.incG.visible = f > 0.9 && p.shell >= 0.999;
-    gk = Math.max(0, Math.min(1, (f - 0.6) / 0.3)); p.gasG.visible = gk > 0.01 && k1 >= 0.999; p.gasG.scale.y = Math.max(0.02, gk);     // racordul de gaz: postul de reglare-masurare de la marginea platformei
-    f = b[3]; [p.cool, p.gen, p.elec, p.lampG, p.cabB].forEach(function (g) { g.visible = f > 0.01; g.scale.y = Math.max(0.02, f); });
+    gk = Math.max(0, Math.min(1, (f - 0.6) / 0.3)); p.gasG.visible = gk > 0.5 && k1 >= 0.999;     // racordul de gaz: postul de reglare-masurare de la marginea platformei
+    // instalatiile nu cresc din beton: sosesc intregi, pe rand (tablourile si UPS-urile dinauntru, apoi generatorul si dulapul lui de cabluri, apoi racitoarele cu pompele si tevile, la urma stalpii de iluminat)
+    f = b[3]; [[p.elec, 0.08], [p.cabB, 0.3], [p.gen, 0.3], [p.cool, 0.6], [p.lampG, 0.85]].forEach(function (e) { e[0].visible = f > e[1]; });
     if (p.shell < 0.999) p.elec.visible = p.cabB.visible = false;
     f = b[4]; p.itg.visible = f > 0.01; p.rk.count = Math.round(p.n1 * f); p.rk2.count = Math.round(p.n2 * f); p.itx.visible = f > 0.5; p.rack.g.visible = f > 0.9;
     f = b[5]; if (p.tables) p.tables.count = Math.round(p.nT * f);
