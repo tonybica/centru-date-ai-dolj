@@ -1,12 +1,12 @@
 # Centrul de date AI de la Râureni
 
-Site de prezentare pentru un centru de date AI de 1 MW pus într-o hală existentă, la Râureni, Râmnicu Vâlcea, cu panouri pe acoperișurile halelor: machetă 3D interactivă a bazei, plan pe 10 ani, fonduri europene, calendar și riscuri.
+Site de prezentare pentru un centru de date AI de 1 MW pus într-o hală nouă, construită pe un teren liber al bazei de la Râureni, Râmnicu Vâlcea. Curentul vine din două transformatoare pe care baza le are deja, iar rezerva este un generator pe gaz. Site-ul are machetă 3D interactivă a bazei, plan pe 10 ani, fonduri europene, calendar și riscuri.
 
 **Deschide site-ul:** https://tonybica.github.io/centru-date-ai-dolj/
 
 Adresa are încă „dolj” în nume, pentru că prima variantă a planului era pentru un teren din Dolj. Conținutul este cel nou.
 
-Merge pe calculator și pe telefon, fără nimic de instalat. Toate cifrele sunt estimări de pornire, făcute în noiembrie 2026; presupunerile sunt listate în ultimul capitol.
+Merge pe calculator și pe telefon, fără nimic de instalat. Este versiunea 11, din 3 decembrie 2026. Toate cifrele sunt estimări de pornire, nu oferte; presupunerile sunt listate în ultimul capitol.
 
 ## Ce este în acest depozit
 

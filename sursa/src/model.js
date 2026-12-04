@@ -21,23 +21,31 @@ var Model = (function () {
   ];
   (function () { var m = 0; WEATHER.forEach(function (w) { m += w.f * w.p; }); WEATHER.forEach(function (w) { w.f /= m; }); })();
 
-  // Site-ul prezinta o singura marime: Mediu, 1 MW, in hala libera 1 din baza. Pilot ramane doar pentru
-  // comparatie (ar incapea in hala libera 2). Marimea Mare (5 MW) nu incape in baza si nu se calculeaza.
+  // Site-ul prezinta o singura marime: Mediu, 1 MW, intr-o hala noua, construita de la zero pe un teren liber al bazei
+  // (decizia proprietarului din 3 decembrie 2026). Pilot ramane doar pentru comparatie (ar incapea in hala libera 2).
+  // Marimea Mare (5 MW) nu incape in baza si nu se calculeaza.
+  // `a` = presupuneri proprii unei marimi, puse peste cele generale din A. Pilot ar sta intr-o hala existenta, deci hala si instalatiile lui
+  // se socotesc la costul pe MW din varianta dinainte (7,65 mil EUR pe MW, ca in planul pentru banca), nu la cel al halei noi (9,5).
   var SCEN = {
-    mediu: { key: 'mediu', name: 'Mediu', it: 1, pv: 1.2, bess: 0, hall: 'hala liberă 1', hallM2: 862 },
-    pilot: { key: 'pilot', name: 'Pilot', it: 0.25, pv: 0.25, bess: 0, hall: 'hala liberă 2', hallM2: 594 }
+    mediu: { key: 'mediu', name: 'Mediu', it: 1, pv: 1.2, bess: 0, hall: 'hala nouă', hallM2: 870 },
+    pilot: { key: 'pilot', name: 'Pilot', it: 0.25, pv: 0.25, bess: 0, hall: 'hala liberă 2', hallM2: 594, a: { capexFacilityPerMW: 7.65 } }
   };
   // Baza: masuratori din satelit (eroare de circa 15%) si din harta retelei electrice. Nimic verificat pe teren.
   var BASE = {
     areaHa: 9.3, lenM: 456, widM: 200,     // perimetrul bazei
-    buildings: 26, roofM2: 14700,          // cladiri si acoperisuri in total
-    hallM2: 862, hallL: 46, hallW: 19,     // hala libera 1, unde intra centrul
-    hall2M2: 594,                          // hala libera 2 (ar ajunge pentru Pilot)
-    longHallM2: 3100,                      // toata hala lunga, din care hala 1 este un capat
-    yardAHa: 0.7, yardBHa: 0.5,            // cele doua curti deschise de langa hala 1
+    buildings: 26, roofM2: 14700,          // cladirile de azi si acoperisurile lor, in total (fara hala noua)
+    hallM2: 870, hallL: 46, hallW: 19,     // hala noua a centrului: parter, circa 46 x 19 m (asezare ilustrativa, se stabileste la proiectare)
+    plotHa: 0.55, plotL: 100, plotW: 55,   // terenul liber marcat de proprietar, langa hala libera 2 si hala mare cu numarul 2 pe harta din planul pentru banca
+    platL: 60, platW: 37,                  // platforma noua de beton de langa hala: racitoare, generator pe gaz, tablou de sosire
+    railM: 37,                             // cat de departe sta hala noua de gardul caii ferate, in macheta
+    hall1M2: 862,                          // hala libera 1 (capatul halei lungi): ramane libera; solutia de rezerva daca hala noua nu poate fi autorizata
+    hall2M2: 594,                          // hala libera 2: ramane libera (ar ajunge pentru Pilot)
+    longHallM2: 3100,                      // toata hala lunga, din care hala libera 1 este un capat
+    yardAHa: 0.7, yardBHa: 0.5,            // cele doua curti deschise de langa hala lunga; acum sunt curti obisnuite
     pvMaxMWp: 1.5, roofM2PerMWp: 6000,     // cat duc acoperisurile bune, cu tot cu cele mici
-    pvDrawMWp: 1.2,                        // cat incape pe hala centrului si pe cele opt hale mari desenate cu panouri (cursorul nu trece de aici)
-    gridReqMW: 1.5,                        // puterea de cerut la racordare, cu post propriu la 20 kV
+    pvDrawMWp: 1.2,                        // cat incape pe hala noua si pe halele mari desenate cu panouri (cursorul nu trece de aici)
+    gridReqMW: 1.5,                        // sporul de putere de cerut la distribuitor, pe langa consumul de azi al bazei;
+                                           // curentul vine prin cele doua transformatoare pe care baza le are deja
     line110m: 185, st1: 'Râureni', st1km: 3.4, st2: 'Stupărei', st2km: 4.5,
     mareNeedM2: [3400, 4000]               // cat ar cere marimea Mare
   };
@@ -49,15 +57,16 @@ var Model = (function () {
     gpuPerMW: 550,          // GPU-uri moderne la 1 MW de calculatoare
     gpuPerServer: 8,
     kwPerRack: 45,
-    capexFacilityFixed: 0.5,   // mil EUR: proiectare, avize, racord minim
-    capexFacilityPerMW: 7.65,  // mil EUR / MW IT: electrice, racire, UPS, generatoare si reamenajarea halei.
-                               // Cu 15% sub o cladire noua (9,0), pentru ca hala exista.
+    capexFacilityFixed: 0.5,   // mil EUR: studii (geotehnic, topografic), proiectare, avize si taxe de autorizare
+    capexFacilityPerMW: 9.5,   // mil EUR / MW IT: hala noua cu platforma ei, legatura la cele doua transformatoare existente,
+                               // un generator pe gaz de rezerva, electrice, UPS, racire. 0,5 fix + 9,5 pe MW = 10,0 mil EUR la 1 MW.
+                               // Fara transformatoare noi. Estimare fara oferte; interval realist 8-13 mil EUR. Lista pe linii: HALL_COST.
     capexGpuPerMW: 30.0,       // mil EUR / MW IT: servere GPU, retea, stocare
     capexPvPerMWp: 0.60,       // mil EUR / MWp
     capexBessPerMWh: 0.25,     // mil EUR / MWh
     haPerMWp: 1.2,
     landDcHaBase: 0.4, landDcHaPerMW: 0.5,
-    landDcPricePerHa: 0,       // terenul si hala sunt ale firmei: nu se cumpara nimic
+    landDcPricePerHa: 0,       // terenul este al firmei: nu se cumpara nimic
     landPvPricePerHa: 0,       // panourile stau pe acoperisuri
     gridPrice: 170,            // EUR / MWh, tot inclus (energie + tarife de retea + taxe), fara TVA
     exportPrice: 40,           // EUR / MWh pentru surplusul vandut la pranz
@@ -70,6 +79,13 @@ var Model = (function () {
     coloOccupancy: 0.85,
     gpuLifeYears: 5, facilityLifeYears: 20, pvLifeYears: 25, bessLifeYears: 15,
     householdMWh: 1.9,         // consumul anual al unei locuinte
+    // cele trei surse de curent: doua alimentari din retea (transformatoarele existente) si un generator pe gaz, doar de rezerva
+    genCount: 1, genMW: 2,     // un singur generator pe gaz natural, de circa 2 MW, in container
+    genStartS: 60,             // porneste in circa un minut...
+    genFullS: 120,             // ...si preia tot consumul in trepte, in circa doua minute
+    upsMinutes: 10,            // bateriile UPS-urilor sunt gandite pentru circa 10 minute (si pompele de racire stau pe UPS)
+    retransferMin: 5,          // cat se asteapta dupa ce revine reteaua, inainte de a trece inapoi pe ea
+    gasM3h: [450, 550],        // gaz ars pe ora la sarcina plina; nu exista rezervor, gazul vine din conducta
     // planul pe 10 ani
     loanShare: 0.5,            // cat din investitie vine din credit
     interest: 0.07,            // dobanda anuala
@@ -219,16 +235,16 @@ var Model = (function () {
   // lista programelor, afisata in capitolul "Fonduri europene". cls: 'open' deschis, 'wait' anuntat, 'no' nu se potriveste, 'help' ajuta fara sa fie grant
   var FUND_LIST = [
     { key: 'step', cls: 'open', name: 'Apelul STEP din Programul Regional Sud-Vest Oltenia',
-      st: 'Deschis din 19 octombrie 2026 până pe 18 ianuarie 2027, ora 12. Se poate închide mai devreme dacă se strâng prea multe cereri.',
+      st: 'Deschis din 19 octombrie 2026 până pe 18 ianuarie 2027, ora 12. Se poate închide mai devreme dacă se strâng prea multe cereri. Data vine dintr-o singură sursă de consultanță și nu a fost verificată pe pagina agenției.',
       sum: 'Grant între 0,5 și 10 milioane de euro pe proiect, dintr-un buget de 27,6 milioane pentru toată regiunea. Acoperă cel mult 75% din cheltuieli la o firmă mijlocie.',
       what: 'Se numește „Sprijin pentru dezvoltarea tehnologiilor strategice” și este gestionat de Agenția pentru Dezvoltare Regională Sud-Vest Oltenia. Vâlcea este eligibilă, iar firma îndeplinește condițiile de bază.',
-      fit: 'Plătește dezvoltarea sau fabricarea unei tehnologii, nu folosirea ei. Un centru care cumpără GPU-uri și închiriază putere de calcul este folosire, deci așa cum este gândit proiectul nu se încadrează. Ar intra doar refăcut în jurul unei cercetări proprii reale, cu un partener de cercetare. Atunci suma realistă ar fi 2–6 milioane de euro.',
+      fit: 'Plătește dezvoltarea sau fabricarea unei tehnologii, nu folosirea ei. Un centru care cumpără GPU-uri și închiriază putere de calcul este folosire, deci așa cum este gândit proiectul nu se încadrează. Ar intra doar refăcut în jurul unei cercetări proprii reale, cu un partener de cercetare. Atunci suma realistă ar fi 2–6 milioane de euro. În varianta de consultare a apelului, lucrările de construcții puteau fi cel mult 20% din cheltuielile eligibile, deci hala nouă ar fi plătită aproape toată din banii firmei.',
       href: 'https://bursafondurilor.ro/pr-sud-vest-oltenia-step/', src: 'Bursa Fondurilor' },
     { key: 'techup', cls: 'wait', name: 'TechUp România',
       st: 'Anunțat prin hotărâre de guvern în august 2026. Ghidul nu era publicat în noiembrie 2026 și nu are dată de pornire. Nu înainte de 2027.',
       sum: 'În cel mai bun caz, circa 5,9 milioane de euro.',
       what: 'Schemă națională de ajutor de stat pentru tehnologii avansate: calcul avansat, inteligență artificială, infrastructură digitală.',
-      fit: 'Cere tot o cercetare proprie, dusă până la prototip. Clădirile sunt gândite ca noi, deci reamenajarea halei este îndoielnică.',
+      fit: 'Cere tot o cercetare proprie, dusă până la prototip. Cât timp ghidul nu este publicat, nu se poate spune ce cheltuieli ar primi.',
       href: 'https://rcgconsulting.ro/techup-romania-finantare-tehnologii-avansate/', src: 'RCG Consulting' },
     { key: 'pv', cls: 'no', name: 'Bani pentru panouri și baterii',
       st: 'Nicio linie deschisă pentru firme private. Apelul pentru autoconsum din Fondul pentru Modernizare s-a închis în septembrie 2025.',
@@ -244,7 +260,7 @@ var Model = (function () {
       st: 'În vigoare.',
       sum: 'Economia este 16% din profitul reinvestit, cel mult cât impozitul datorat.',
       what: 'Profitul firmei folosit pentru echipamente noi nu se mai impozitează.',
-      fit: 'Nu este grant, dar ajută în anul în care se pun calculatoarele în funcțiune. Se calculează cu contabilul.' },
+      fit: 'Nu este grant, dar ajută în anul în care se pun calculatoarele în funcțiune. Serverele și echipamentele intră la scutire, hala nouă nu. Se calculează cu contabilul.' },
     { key: 'guar', cls: 'help', name: 'Garanții pentru credit',
       st: 'Garanția Băncii de Investiții și Dezvoltare acoperă până la 70% din credit în Vâlcea. Garanția europeană InvestEU prin bănci partenere nu era încă pornită în septembrie 2026.',
       sum: 'Nu aduc bani nerambursabili.',
@@ -263,34 +279,80 @@ var Model = (function () {
   }
   // Calculul facut pentru banca (alt model, mai strict: contracte ferme pe 3 ani pentru 70% din capacitate,
   // credit pentru echipamente pe 3 ani, credit pentru infrastructura pe 10 ani cu 1 an de gratie, dobanda 7%,
-  // bani proprii 35% din ce ramane dupa grant). Cifre fixe, preluate din evaluarea bazei (2026-11-26), in mil EUR.
-  // DSCR = de cate ori acopera banii castigati rata la banca, in anul cel mai greu (anul 2).
+  // bani proprii 35% din ce ramane dupa grant). Cifre fixe, in mil EUR, preluate din calculul planului pentru hala noua
+  // (numbers.json din 3 decembrie 2026: hala si instalatii 0,5 fix + 9,5 pe MW, fara grant in cazul de baza).
+  // Nu se recalculeaza aici; se schimba doar odata cu planul.
+  // DSCR = de cate ori acopera banii castigati rata la banca, in anul cel mai greu.
   var BANK = {
-    need: 42.8, capex: 38.87, contingency: 1.94, dscrTarget: 1.30, grantForTarget: 6.5,
+    need: 44.8, capex: 40.72, contingency: 2.04, dscrTarget: 1.30, grantForTarget: 7.72,
+    workingCapital: 1.0, interestBuild: 1.02,        // bani de lucru si dobanda din timpul constructiei
+    equityShare: 0.35, loanGpu: 20.42, loanInfra: 8.68,   // cazul de baza: cele doua transe ale creditului de 29,10
     rows: [
-      { grant: 0, equity: 14.97, loan: 27.80, dscr: 1.12, irr: 0.090, back: 8.5 },
-      { grant: 3, equity: 13.90, loan: 25.81, dscr: 1.20, irr: 0.123, back: 7.8 },
-      { grant: 5, equity: 13.18, loan: 24.48, dscr: 1.25, irr: 0.148, back: 7.1 },
-      { grant: 10, equity: 11.39, loan: 21.15, dscr: 1.43, irr: 0.228, back: 3.5 }
+      { grant: 0, equity: 15.67, loan: 29.10, dscr: 1.10, irr: 0.073, back: 9.2 },
+      { grant: 3, equity: 14.60, loan: 27.11, dscr: 1.17, irr: 0.103, back: 8.4 },
+      { grant: 5, equity: 13.88, loan: 25.77, dscr: 1.22, irr: 0.125, back: 7.9 },
+      { grant: 10, equity: 12.09, loan: 22.45, dscr: 1.38, irr: 0.195, back: 6.3 }
     ],
-    // cum se ajunge la pragul de 1,30 fara grant
+    // cum se ajunge la pragul de 1,30 fara grant. Primul rand este procentul exact la care acoperirea ajunge la prag (45,2%);
+    // planul pentru banca si rezumatul il scriu rotunjit in sus: equityRounded (46% din suma de finantat, adica 20,51).
+    // Randul al doilea nu ajunge la prag nici cu 100% din capacitate (1,28);
+    // banii proprii si creditul lui sunt date ca interval, pentru ca difera putin intre cele trei cazuri.
+    equityRounded: { share: 0.46, equity: 20.51 },
     levers: [
-      { name: 'Bani proprii 43,9% în loc de 35%', equity: 18.72, loan: 23.92, dscr: '1,30' },
-      { name: 'Contracte ferme pentru 80%, 90% sau 100% din capacitate, pe 3 ani', equity: 14.97, loan: 27.80, dscr: '1,19 · 1,25 · 1,31' },
-      { name: 'Contracte pentru 70% pe 4 ani și creditul pentru echipamente tot pe 4 ani', equity: 14.97, loan: 27.80, dscr: '1,38' },
-      { name: 'Contracte pentru 70% pe 5 ani și creditul pentru echipamente tot pe 5 ani', equity: 14.97, loan: 27.80, dscr: '1,60' }
+      { name: 'Bani proprii 45,2% în loc de 35%', equity: 20.16, loan: 24.45, dscr: '1,30' },
+      { name: 'Contracte ferme pentru 80%, 90% sau 100% din capacitate, pe 3 ani: ajută, dar nu ajung la prag', equity: '15,68–15,71', loan: '29,12–29,17', dscr: '1,16; 1,22; 1,28' },
+      { name: 'Contracte pentru 70% pe 4 ani și creditul pentru echipamente tot pe 4 ani', equity: 15.67, loan: 29.10, dscr: '1,35' },
+      { name: 'Contracte pentru 70% pe 5 ani și creditul pentru echipamente tot pe 5 ani', equity: 15.67, loan: 29.10, dscr: '1,55' }
     ],
-    // ce se intampla cand merge mai prost sau mai bine, fara grant
+    // ce se intampla cand merge mai prost sau mai bine, fara grant (primul rand ramane cazul fara contracte: il citeste app.js)
     sens: [
-      { name: 'Fără contracte ferme (cazul prudent)', dscr: 0.67 },
-      { name: 'Preț de 3,0 € pe GPU pe oră', dscr: 0.95 },
-      { name: 'Piața de azi: 4,5 € și 75% ocupare', dscr: 1.52 }
+      { name: 'Fără contracte ferme (cazul prudent)', dscr: 0.65 },
+      { name: 'Preț de 3,0 € pe GPU pe oră', dscr: 0.93 },
+      { name: 'Investiție cu 15% mai scumpă', dscr: 0.96 },
+      { name: 'Piața de azi: 4,5 € și 75% ocupare', dscr: 1.49 }
+    ],
+    // riscurile halei noi, fara grant: cu cat creste investitia, cat ar fi de finantat si acoperirea ratelor
+    // cu contracte pe 3 ani (dscr3) si cu contracte si transa pe 4 ani (dscr4)
+    hallRisks: [
+      { key: 'trafo', name: 'Două transformatoare noi, dacă cele existente sunt prea mici', extra: 0.5, need: 45.31, dscr3: 1.09, dscr4: 1.34 },
+      { key: 'gen2', name: 'Al doilea generator pe gaz, dacă îl cer clienții', extra: 1.4, need: 46.28, dscr3: 1.08, dscr4: 1.32 },
+      { key: 'hall13', name: 'Hala la capătul de sus al intervalului, 13 mil. €', extra: 3.0, need: 48.01, dscr3: 1.06, dscr4: 1.29 }
     ],
     firmContractsGpu: 386, firmContractsShare: 0.70, firmRevenue: 11.85, // contracte ferme pe 3 ani
-    rev1: 13.83, rev3: 14.76, ebitda1: 9.89, ebitda3: 10.56,
+    rev1: 13.83, rev3: 14.76, ebitda1: 9.84, ebitda3: 10.52,
     refreshYear: 6, refreshCost: 24.0, refreshFromCash: 8.4,
     dolj: { capex: 43.11, grant: 5, equity: 14.73, loan: 27.36, dscr: 1.23 }
   };
+  // Hala noua cu toate instalatiile (tot in afara de servere si panouri), pe linii, in mil EUR. Estimare din repere publice si din
+  // preturi unitare, fara oferte. Prima linie este partea fixa (A.capexFacilityFixed); celelalte fac A.capexFacilityPerMW la 1 MW.
+  var HALL_COST = {
+    before: 8.15,                        // varianta dinainte, cu centrul in hala existenta
+    range: [8, 13],                      // interval realist pentru tot ce nu este server sau panou
+    gen: 1.60, genRange: [1.1, 2.3],     // generatorul pe gaz: linia cea mai nesigura, cere doua sau trei oferte
+    trafoExtra: 0.5,                     // doua transformatoare noi de circa 1.600 kVA, daca cele existente nu ajung (nu este in cifra de baza)
+    gen2Extra: 1.4,                      // un al doilea generator, daca il cer clientii (nu este in cifra de baza)
+    extraMonths: 6,                      // cat adauga hala noua la calendar fata de varianta dinainte
+    lines: [
+      ['Studiu geotehnic, ridicare topografică, proiectare, avize, taxe de autorizare, supravegherea șantierului', 0.50],
+      ['Hala nouă: fundații, structură, închideri, pardoseală armată, compartimentare', 1.50],
+      ['Platformă exterioară, eliberarea terenului, acces, împrejmuire, canalizare', 0.45],
+      ['Legătura la cele două transformatoare existente (cabluri, tablou de sosire cu două secții) și tariful pentru sporul de putere', 0.45],
+      ['Alimentarea cu gaz a generatorului: racord, post de reglare și măsurare, instalația până la generator', 0.12],
+      ['Racord de fibră optică, două trasee', 0.15],
+      ['Instalații electrice: tablouri, bare, distribuție la rackuri, UPS-uri cu baterii pentru circa 10 minute', 1.75],
+      ['Generator pe gaz de circa 2 MW, în container, instalat, cu punct de racord pentru un generator mobil', 1.60],
+      ['Instalații de răcire', 1.30],
+      ['Rackuri, colectoare de răcire, cablare', 0.50],
+      ['Securitate, detecție și stingere a incendiilor, automatizare', 0.60],
+      ['Filtrare chimică a aerului și detecție de clor (sumă provizorie, până la testul de coroziune)', 0.12],
+      ['Organizare de șantier, probe și punere în funcțiune', 0.60],
+      ['Rezervă pentru clădirea nouă (teren de fundare necunoscut, prețuri în creștere)', 0.36]
+    ]
+  };
+  // pana de curent: cifrele din care se scriu pasii din capitolul „Curentul”. Sunt gandite pentru centrul de 1 MW, singura marime aratata.
+  function outagePlan(it, pv, bess, a) {
+    return { genCount: a.genCount, genMW: a.genMW, genStartS: a.genStartS, genLoadS: a.genFullS, upsMinutes: a.upsMinutes, retransferMin: a.retransferMin, gasM3h: a.gasM3h.slice() };
+  }
   function annuity(p, r, n) { return p > 0 && n > 0 ? (r > 0 ? p * r / (1 - Math.pow(1 + r, -n)) : p / n) : 0; }
   // zece ani: crestere treptata, credit, fonduri, GPU-uri inlocuite in anul 6
   function tenYear(it, pv, bess, a, mode, year, fund) {
@@ -363,7 +425,7 @@ var Model = (function () {
   }
 
   return {
-    MONTHS: MONTHS, MSHORT: MSHORT, YIELD: YIELD, DAYS: DAYS, WEATHER: WEATHER, SCEN: SCEN, A: A, BASE: BASE, BANK: BANK, FUND_LIST: FUND_LIST,
+    MONTHS: MONTHS, MSHORT: MSHORT, YIELD: YIELD, DAYS: DAYS, WEATHER: WEATHER, SCEN: SCEN, A: A, BASE: BASE, BANK: BANK, HALL_COST: HALL_COST, FUND_LIST: FUND_LIST, outagePlan: outagePlan,
     pvProfile: pvProfile, loadMW: loadMW, simulateDay: simulateDay, simulateYear: simulateYear,
     physical: physical, finance: finance, sunPos: sunPos, tenYear: tenYear, sensitivity: sensitivity, unitCost: unitCost, funding: funding, FUNDS: FUNDS
   };

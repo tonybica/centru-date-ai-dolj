@@ -5,16 +5,16 @@
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="8" fill="var(--accent)"/><circle cx="23" cy="11" r="4.5" fill="var(--sun)"/><rect x="7" y="17" width="12" height="10" rx="1.5" fill="var(--on-accent)"/><path d="M21 27l3-8h5l-3 8z" fill="var(--grid)"/></svg>
       <div>
         <h1>Centrul de date AI de la Râureni</h1>
-        <p>Plan de afacere pentru baza Bica SRL, Râmnicu Vâlcea. Variantă de lucru.</p>
+        <p>Plan de afacere pentru baza Bica SRL, Râmnicu Vâlcea. Versiunea 11, din 3 decembrie 2026.</p>
       </div>
     </div>
-    <p class="size">Mărimea Medie: 1 MW de calculatoare, în hala liberă 1</p>
+    <p class="size">Mărimea Medie: 1 MW de calculatoare, într-o hală nouă</p>
   </header>
 
   <main class="main">
     <section class="stage" aria-label="Macheta 3D a bazei">
       <div class="view" id="view">
-        <canvas id="gl" aria-label="Machetă 3D: baza de la Râureni, cu hala centrului de date, instalațiile din curte și panourile de pe acoperișuri"></canvas>
+        <canvas id="gl" aria-label="Machetă 3D: baza de la Râureni, cu hala nouă a centrului de date, platforma cu instalații de lângă ea și panourile de pe acoperișuri"></canvas>
         <div class="labels" id="labels"></div>
         <div class="hud">
           <button type="button" class="btn" id="b-roof" aria-pressed="false">Ridică acoperișul</button>
@@ -49,7 +49,7 @@
           <span class="chip wide" id="chip-batt" hidden><i class="sw batt"></i>Baterii <b id="f-batt"></b></span>
           <span class="chip"><i class="sw grid"></i><span id="l-grid">Luăm din rețea</span> <b id="f-grid"></b></span>
           <span class="chip" id="chip-temp" hidden>Afară <b id="f-temp"></b></span>
-          <span class="chip" id="chip-gen" hidden><i class="sw gen"></i>Generatoare <b id="f-gen"></b></span>
+          <span class="chip" id="chip-gen" hidden><i class="sw gen"></i>Generator <b id="f-gen"></b></span>
         </div>
       </div>
     </section>
@@ -60,50 +60,60 @@
 
         <article class="chapter" data-title="Ideea" data-view="hero">
           <p class="eyebrow"></p>
-          <h2>O fabrică de calcul într-o hală pe care firma o are deja</h2>
+          <h2>O fabrică de calcul într-o hală nouă, pe terenul firmei</h2>
           <p>Un centru de date AI este o hală plină de calculatoare foarte puternice. Firmele care fac inteligență artificială au nevoie de ele, dar rareori le cumpără. Le închiriază, cu ora sau pe contract.</p>
-          <p>Centrul intră în capătul liber al halei lungi din baza firmei de la Râureni, în Râmnicu Vâlcea. Nu se cumpără teren și nu se ridică o clădire nouă. Răcirea, generatoarele și postul de transformare, adică cutia care coboară tensiunea curentului, stau în curtea de lângă hală.</p>
+          <p>Centrul intră într-o <b>hală nouă</b>, construită de la zero pe un teren liber din baza firmei de la Râureni, în Râmnicu Vâlcea. Așa a hotărât proprietarul pe 3 decembrie 2026. Terenul este al firmei, deci nu se cumpără nimic.</p>
+          <p>Curentul vine din rețea, prin cele două transformatoare pe care baza le are deja. Transformatorul este aparatul care coboară tensiunea curentului la cea folosită de echipamente. Pentru penele de curent se adaugă un generator pe gaz natural, folosit doar ca rezervă. Răcitoarele și generatorul stau pe o platformă de beton, lângă hală.</p>
           <p class="fine">Trei unități apar peste tot. <b>kW</b> (kilowatt) măsoară puterea, adică cât curent se trage într-o clipă: un fier de călcat trage cam 2 kW. <b>MW</b> (megawatt) înseamnă 1.000 kW. <b>MWh</b> (megawatt-oră) măsoară energia: 1 MW tras timp de o oră.</p>
           <p>Cea mai mare cheltuială lunară este curentul. Panourile de pe acoperișurile halelor dau cam <b data-v="coverage"></b> din el. Restul vine din rețea.</p>
           <dl class="stats">
-            <div class="stat"><dt>Puterea calculatoarelor</dt><dd><span data-v="it"></span><small><span data-v="gpus"></span> plăci grafice (GPU)</small></dd></div>
+            <div class="stat"><dt>Puterea calculatoarelor</dt><dd><span data-v="it"></span><small><span data-v="gpus"></span> de plăci grafice (GPU)</small></dd></div>
             <div class="stat"><dt>Investiție</dt><dd><span data-v="capexTotal"></span><small>din care <span data-v="capexGpu"></span> calculatoarele</small></dd></div>
-            <div class="stat"><dt>Loc</dt><dd><span data-v="hallM2"></span> m²<small>hala liberă 1, fără teren de cumpărat</small></dd></div>
+            <div class="stat"><dt>Loc</dt><dd><span data-v="hallM2"></span> m²<small>hală nouă, pe terenul firmei</small></dd></div>
             <div class="stat"><dt>Curent din soare</dt><dd><span data-v="coverage"></span><small>restul din rețea</small></dd></div>
           </dl>
+          <p>Hala nouă, cu platforma și toate instalațiile ei, este estimată la circa <b data-v="hallCost"></b>. Centrul ar porni în <b data-v="calEnd"></b>, la <span data-v="calTotal"></span> de luni de la startul din ianuarie 2027.</p>
           <p class="note"><b>Spus de la început:</b> <span data-v="prudentShort"></span> Planul merge doar cu contracte ferme, semnate cu clienții înainte să fie comandate echipamentele.</p>
           <p>Un <b>grant</b>, adică bani europeni care nu se dau înapoi, ar ajuta. Dar niciun program nu se potrivește proiectului așa cum este. De aceea planul se sprijină pe un grant de 0. Capitolul „Fonduri europene” arată ce am găsit.</p>
           <p>Rotește macheta trăgând de ea și apasă pe orice obiect ca să afli ce face. Cu „Înainte” treci la capitolul următor.</p>
-          <p class="fine">Toate cifrele sunt estimări de pornire, făcute în noiembrie 2026. Nu sunt oferte. Presupunerile sunt listate în ultimul capitol.</p>
+          <p class="fine">Toate cifrele sunt estimări de lucru din versiunea 11, făcută pe 3 decembrie 2026. Nu sunt oferte. Presupunerile sunt listate în ultimul capitol.</p>
         </article>
 
         <article class="chapter" data-title="Locul" data-view="place" hidden>
           <p class="eyebrow"></p>
           <h2>Baza Bica SRL de la Râureni</h2>
           <p>Baza are circa <b><span data-v="baseHa"></span> hectare</b>, adică <span data-v="baseLen"></span> pe <span data-v="baseWid"></span> de metri. Se întinde de-a lungul unui triaj de cale ferată, locul cu multe linii unde se formează trenurile de marfă. Are <span data-v="baseBuildings"></span> de clădiri și circa <span data-v="baseRoofM2"></span> m² de acoperișuri.</p>
-          <h3>Unde intră centrul</h3>
-          <p>Centrul intră în <b>hala liberă 1</b>, capătul liber al halei lungi. Hala are circa <span data-v="hallL"></span> pe <span data-v="hallW"></span> metri și <span data-v="hallM2"></span> m², măsurați pe acoperiș. Centrul are nevoie de circa <span data-v="needM2"></span> m².</p>
-          <p class="note">Hala încape <b>la limită</b>. Înăuntru trebuie să fie liberi cel puțin <span data-v="hallMinM2"></span> m². Dacă nu sunt, centrul iese de circa <span data-v="itSmall"></span> în loc de <span data-v="it"></span>.</p>
-          <p><b>Curtea A</b>, de circa <span data-v="yardAHa"></span> hectare, este lângă hală. Acolo stau instalațiile: răcitoarele, postul de transformare și generatoarele. <b>Curtea B</b>, de circa <span data-v="yardBHa"></span> hectare, este pe partea dinspre intrare.</p>
+          <h3>Unde vine hala nouă</h3>
+          <p>Centrul nu mai intră în hala liberă 1 și nici în curtea de lângă ea. Pe 3 decembrie 2026, proprietarul a hotărât să construiască o <b>hală nouă</b>, pe un teren liber din bază, pe care l-a marcat chiar el pe hartă.</p>
+          <p>Terenul are circa <span data-v="plotW"></span> pe <span data-v="plotL"></span> de metri, adică circa <span data-v="plotHa"></span> hectare. Este în partea de sud-vest a bazei, lângă hala liberă 2 și lângă hala mare care poartă numărul 2 pe harta din planul pentru bancă. Se întinde între drumul din interiorul bazei și gardul dinspre calea ferată. Astăzi este o curte de pietriș, cu remorci parcate spre calea ferată. Nu este nicio clădire de demolat. Terenul trebuie doar eliberat și curățat.</p>
+          <p>Hala nouă are doar parter. Măsoară circa <span data-v="hallL"></span> pe <span data-v="hallW"></span> metri, adică circa <b><span data-v="hallM2"></span> m²</b>. Centrul are nevoie de circa <span data-v="needM2"></span> m². În machetă, hala stă la circa <span data-v="railM"></span> de metri de gardul căii ferate. Așezarea este orientativă și se stabilește la proiectare.</p>
+          <p>Lângă hală vine o <b>platformă nouă de beton</b>, de circa <span data-v="platL"></span> pe <span data-v="platW"></span> de metri. Pe ea stau răcitoarele, generatorul pe gaz și tabloul de sosire, adică dulapul în care intră cablurile de la transformatoare.</p>
+          <h3>De ce o hală nouă</h3>
+          <p>Este alegerea proprietarului. O hală nouă se face de la început pe măsura centrului: pardoseală armată pentru dulapuri de peste o tonă, pereți din panouri termoizolante, compartimente rezistente la foc și încăperi etanșe, cu aer filtrat. Nu mai trebuie aflat dacă o hală veche poate duce greutatea calculatoarelor.</p>
+          <p>Alegerea are un preț: circa <span data-v="hallDiff"></span> și circa <span data-v="extraMonths"></span> luni în plus față de varianta dinainte, în care centrul intra în hala existentă.</p>
+          <p>Halele libere 1 (<span data-v="hall1M2"></span> m², capătul halei lungi) și 2 (<span data-v="hall2M2"></span> m²) rămân libere. Hala liberă 1 rămâne soluția de rezervă, dacă hala nouă nu poate fi autorizată.</p>
           <h3>Ce câștigă proiectul din acest loc</h3>
           <ul>
-            <li>Hala și terenul sunt ale firmei.</li>
-            <li>Curtea este împrejmuită și are poartă.</li>
+            <li>Terenul este al firmei și nu costă nimic.</li>
+            <li>Baza este împrejmuită și are poartă.</li>
             <li>Camioanele au drum de acces.</li>
             <li>Sunt deja oameni la fața locului.</li>
+            <li>Baza are deja două transformatoare. Dacă puterea lor ajunge, nu trebuie cumpărate altele.</li>
           </ul>
           <h3>Ce este cinstit de spus</h3>
-          <p>Măsurătorile sunt făcute pe imagini din satelit, cu o eroare de circa 15%. Nimic nu a fost încă verificat la fața locului.</p>
-          <h3>Trei lucruri de verificat înainte de orice</h3>
+          <p>Măsurătorile sunt făcute pe imagini din satelit, cu o eroare de circa 15%. Nimic nu a fost încă verificat la fața locului. Nu știm încă unde sunt cele două transformatoare în bază. În machetă sunt desenate într-un loc provizoriu.</p>
+          <h3>Cinci lucruri de verificat înainte de orice</h3>
           <ol>
-            <li><b>Hala, pe dinăuntru.</b> Suprafața liberă, înălțimea liberă și cât poate duce podeaua. Un dulap plin cu calculatoare cântărește peste o tonă.</li>
+            <li><b>Pământul de sub hală.</b> Un studiu geotehnic, adică o cercetare a pământului pe care vor sta fundațiile, arată ce este acolo. Lângă o platformă chimică și un triaj pot fi umpluturi sau pământ contaminat.</li>
+            <li><b>Transformatoarele.</b> Puterea scrisă pe plăcuțele lor, starea lor și liniile la care sunt legate.</li>
+            <li><b>Gazul.</b> Dacă baza are racord de gaz și dacă debitul ajunge pentru generator.</li>
             <li><b>Acoperișurile.</b> Cât pot duce structurile lor. Panourile adaugă circa 15 kg pe fiecare metru pătrat.</li>
-            <li><b>Cartea funciară.</b> Că tot perimetrul este al firmei.</li>
+            <li><b>Cartea funciară.</b> Că tot perimetrul este al firmei. Terenul halei noi are nevoie de număr cadastral propriu, ca să poată fi ipotecat separat.</li>
           </ol>
           <h3>Ce încape în bază</h3>
           <div class="tblwrap"><table class="txt" id="t-fit"></table></div>
-          <p class="note">Locul are și un risc adevărat: baza este lângă o platformă chimică. Capitolul „Riscuri” spune ce înseamnă asta și ce test se face înainte de orice decizie.</p>
-          <p class="fine">Macheta arată baza de sus. Etichetele numesc hala centrului, restul halei lungi, hala liberă 2, cele două curți, triajul, poarta, linia de 110 kV și direcția platformei chimice. Clădirile bazei sunt așezate după imaginea din satelit. Ce este dincolo de gard, adică triajul, platforma chimică, vecinii și dealurile, este desenat orientativ.</p>
+          <p class="note">Locul are și un risc adevărat: baza este lângă o platformă chimică. O clădire nouă trece sigur prin verificarea autorităților față de platformă, iar ele pot pune condiții sau pot refuza. Capitolul „Riscuri” spune ce înseamnă asta și ce se face înainte de orice decizie.</p>
+          <p class="fine">Macheta arată baza de sus. Etichetele numesc hala nouă a centrului, hala lungă, halele libere 1 și 2, cele două curți, triajul, poarta, linia de 110 kV și direcția platformei chimice. Clădirile bazei sunt așezate după imaginea din satelit. Ce este dincolo de gard, adică triajul, platforma chimică, vecinii și dealurile, este desenat orientativ.</p>
         </article>
 
         <article class="chapter" data-title="Calculatoarele" data-view="inside" hidden>
@@ -134,16 +144,21 @@
             <div class="stat"><dt>Rackuri cu servere</dt><dd data-v="racks"></dd></div>
             <div class="stat"><dt>Loc ocupat în hală</dt><dd><span data-v="buildingM2"></span> m²</dd></div>
           </dl>
-          <p class="note">Calculatoarele ocupă puțin loc: încap în <span data-v="racks"></span> dulapuri. Cea mai mare parte din hală este pentru instalațiile electrice și de răcire. În sala de date rămâne loc de creștere: contururile vopsite pe podea arată unde mai pot veni rackuri.</p>
+          <p class="note">Calculatoarele ocupă puțin loc: încap în <span data-v="racks"></span> de dulapuri. Cea mai mare parte din hală este pentru instalațiile electrice și de răcire. În sala de date rămâne loc de creștere: contururile vopsite pe podea arată unde mai pot veni rackuri.</p>
         </article>
 
         <article class="chapter" data-title="Curentul" data-view="power" hidden>
           <p class="eyebrow"></p>
           <h2>Curentul nu are voie să se oprească</h2>
           <p>Calculatoarele merg zi și noapte, tot anul. Centrul trage în medie <b data-v="loadAvg"></b>. Într-un an asta înseamnă <b><span data-v="annualMWh"></span> MWh</b>, cât consumă aproximativ <b data-v="households"></b> de locuințe.</p>
-          <p>Curentul vine din rețea. Centrul are nevoie de un <b>post de transformare</b> propriu la 20 kV, adică 20.000 de volți. Postul este cutia care coboară tensiunea de pe linie la cea pe care o folosesc echipamentele. De la distribuitor, Distribuție Oltenia, se cer circa <b data-v="gridReq"></b>.</p>
+          <p>Proprietarul are condiția de a avea <b>trei surse de curent</b>: două din rețea și una proprie.</p>
+          <ul>
+            <li><b>Două alimentări din rețea</b>, prin cele două transformatoare pe care baza le are deja. Un transformator coboară tensiunea de pe linia de 20 kV, adică 20.000 de volți, la cea pe care o folosesc echipamentele. În calculul de bază nu se cumpără transformatoare noi. Se face doar legătura: cabluri îngropate până la un tablou de sosire cu două secții, A și B, la peretele halei. Puterea celor două transformatoare nu este însă confirmată. Dacă plăcuțele lor arată că sunt prea mici, se adaugă două noi, cu circa <span data-v="trafoExtra"></span>. Vezi „Punctele slabe”, mai jos.</li>
+            <li><b>Un generator pe gaz natural</b>, de circa <span data-v="genMW"></span>, într-un container pe platformă. Este doar de rezervă: pornește numai când cade rețeaua. Gazul vine printr-o conductă, de la un dulap de reglare și măsurare aflat la marginea platformei.</li>
+          </ul>
+          <p>Între ele stau <b>UPS-urile</b>, niște baterii mici aflate în hală. Ele preiau consumul într-o clipă și țin pornite calculatoarele și pompele de răcire până când generatorul este gata. Sunt gândite pentru circa <span data-v="upsMin"></span> minute.</p>
+          <p>De la distribuitor, Distribuție Oltenia, se cere un spor de putere de circa <b data-v="gridReq"></b>, pe lângă ce consumă baza astăzi. La vârf, centrul trage circa <span data-v="peak"></span>.</p>
           <p>O linie de 110 kV trece la circa <span data-v="line110m"></span> m de bază. Două stații mari sunt la <span data-v="st1km"></span> km (<span data-v="st1"></span>) și la <span data-v="st2km"></span> km (<span data-v="st2"></span>). Este un semn bun, nu o garanție.</p>
-          <p>Siguranța are trei trepte: baterii mici numite <b>UPS</b>, care preiau sarcina într-o clipă, <b>generatoare diesel</b>, care pornesc în mai puțin de un minut, și, unde se poate, <b>două linii din rețea</b> pe trasee diferite.</p>
           <div class="act">
             <button type="button" class="btn big" id="b-outage" aria-pressed="false">Simulează o pană de curent</button>
             <div class="tl" id="out-bar" role="group" aria-label="Pașii penei de curent"></div>
@@ -155,12 +170,25 @@
             </div>
           </div>
           <p data-v="outPanels"></p>
+          <h3>Punctele slabe, spuse deschis</h3>
+          <ul>
+            <li><b>Un singur generator.</b> A treia sursă nu are rezervă proprie. Dacă generatorul este în revizie sau nu pornește, rămân rețeaua și cele circa <span data-v="upsMin"></span> minute ale UPS-urilor. Măsura ieftină prevăzută este un punct de racord pentru un generator mobil închiriat, pentru zilele de revizie.</li>
+            <li><b>Fără combustibil pe loc.</b> Generatorul arde gaz din conductă, cam <span data-v="gas"></span> pe oră la sarcină plină. Merge doar cât timp rețeaua de gaz are presiune.</li>
+            <li><b>Sub nivelul cerut de unii clienți.</b> Standardul din industrie numit Uptime Tier III cere generatoare cu rezervă și combustibil ținut pe loc pentru 12 ore. Două alimentări din rețea și un generator pe gaz nu ajung la acest nivel. Clienții care cer Tier III pot impune un al doilea generator, de circa <span data-v="gen2Extra"></span>, sau combustibil de rezervă.</li>
+            <li><b>Puterea transformatoarelor nu este confirmată.</b> Proprietarul a indicat orientativ 680 kVA și 400 kVA. Puterea unui transformator se scrie în kVA, iar 1 kVA dă ceva mai puțin de 1 kW. Dacă cifrele se confirmă, cele două nu ajung nici împreună: pot da circa 1.000 kW, iar centrul cere <span data-v="peak"></span> la vârf. Atunci se adaugă două transformatoare noi, de circa 1.600 kVA fiecare, cu circa <span data-v="trafoExtra"></span>. Cifrele din acest site sunt făcute fără această cheltuială, cum a cerut proprietarul.</li>
+            <li><b>Două surse sau una?</b> Cele două transformatoare sunt două surse adevărate doar dacă stau pe linii de 20 kV diferite. Dacă atârnă de aceeași linie, sunt o singură sursă.</li>
+          </ul>
           <h3>Ce nu știm încă</h3>
           <ul>
-            <li>Câtă putere are baza aprobată astăzi.</li>
-            <li>Unde va pune distribuitorul punctul de racordare. Traseul cablului îngropat din machetă este presupunerea noastră.</li>
+            <li>Puterea scrisă pe plăcuțele celor două transformatoare și starea lor.</li>
+            <li>Dacă stau pe aceeași linie de 20 kV sau pe linii diferite.</li>
+            <li>Ale cui sunt. Dacă contorul bazei este pe partea de joasă tensiune, transformatoarele sunt ale distribuitorului, nu ale firmei.</li>
+            <li>Câtă putere are baza aprobată astăzi. Scrie în avizul sau în certificatul ei de racordare.</li>
+            <li>Dacă baza are racord de gaz, cu debit destul pentru generator.</li>
+            <li>Unde sunt transformatoarele în bază. În machetă sunt desenate într-un loc provizoriu, iar traseul cablurilor îngropate este presupunerea noastră.</li>
           </ul>
-          <p class="note"><b>Avizul tehnic de racordare</b>, pe scurt <b>ATR</b>, este hârtia prin care distribuitorul spune câtă putere poate da și în ce condiții. Rămâne pasul cel mai lung din tot proiectul și poate dura peste un an.</p>
+          <p class="note">Sporul de putere se cere oricum de la distribuitor și durează 6–12 luni. Răspunsul vine într-un <b>aviz tehnic de racordare</b>, pe scurt <b>ATR</b>: hârtia prin care distribuitorul spune câtă putere poate da și în ce condiții. Racordul de gaz se cere de la operatorul de gaz și durează tot 6–12 luni de la cerere.</p>
+          <p class="fine">Capitolul „Zece ani” arată cât schimbă aceste puncte slabe calculul pentru bancă.</p>
         </article>
 
         <article class="chapter" data-title="Răcirea" data-view="cooling" hidden>
@@ -174,19 +202,20 @@
           </div>
           <p>Eficiența se măsoară cu un număr numit <b>PUE</b>. Am presupus PUE 1,25. Asta înseamnă că la fiecare 1 kW pentru calculatoare se mai consumă 0,25 kW pentru răcire și pierderi. <span data-v="pueRange"></span></p>
           <p>În Vâlcea verile trec de 35 °C, așa că răcirea se dimensionează pentru cele mai calde zile. Circuitul este închis și consumă foarte puțină apă.</p>
-          <p>Baza este aproape de o platformă chimică. De aceea halele rămân închise, răcirea se face cu lichid în circuit închis, iar aerul care intră trece prin filtre chimice.</p>
+          <p>Baza este aproape de o platformă chimică. De aceea hala nouă are încăperi etanșe, răcirea se face cu lichid în circuit închis, iar aerul care intră trece prin filtre chimice.</p>
+          <p>Pompele de răcire stau pe UPS, adică pe bateriile mici din hală, la fel ca și calculatoarele. Așa răcirea nu se oprește în minutele dintre căderea rețelei și pornirea generatorului.</p>
           <dl class="stats">
             <div class="stat"><dt>Căldură de scos afară</dt><dd data-v="heat"></dd></div>
             <div class="stat"><dt>Consum pentru răcire și pierderi</dt><dd data-v="overhead"></dd></div>
           </dl>
-          <p class="note">Căldura poate avea o a doua viață. Iarna poate încălzi atelierele și halele firmei, aflate la câțiva metri. Este un avantaj adevărat al acestui loc.</p>
+          <p class="note">Căldura poate avea o a doua viață. Iarna poate încălzi atelierele și halele firmei, aflate în apropiere. Este un avantaj adevărat al acestui loc.</p>
         </article>
 
         <article class="chapter" data-title="Soarele" data-dock data-view="pv" hidden>
           <p class="eyebrow"></p>
           <h2>Panouri pe acoperișuri</h2>
-          <p>Pentru un câmp de panouri nu este loc. Din cele <span data-v="baseHa"></span> hectare ale bazei sunt libere circa <span data-v="freeHa"></span>, iar instalațiile au nevoie de ele. Panourile stau deci pe acoperișurile halelor.</p>
-          <p>Puterea panourilor se măsoară în <b>MWp</b>, megawatt de vârf: cât dau ele în plin soare. 1 MWp are nevoie de circa <span data-v="roofPerMWp"></span> m² de acoperiș bun. Planul folosește <b data-v="pvPlan"></b>, pe hala centrului și pe încă opt hale mari: aproape tot ce încape pe ele. Cu toate acoperișurile mici la un loc, plafonul ar fi circa <span data-v="pvMax"></span>.</p>
+          <p>Pentru un câmp de panouri nu este loc. Terenul liber de circa <span data-v="plotHa"></span> hectare este folosit pentru hala nouă și platforma ei. Cele două curți deschise de lângă hala lungă, de circa <span data-v="freeHa"></span> hectare la un loc, rămân curți ale bazei. Panourile stau deci pe acoperișurile halelor.</p>
+          <p>Puterea panourilor se măsoară în <b>MWp</b>, megawatt de vârf: cât dau ele în plin soare. 1 MWp are nevoie de circa <span data-v="roofPerMWp"></span> m² de acoperiș bun. Planul folosește <b data-v="pvPlan"></b>, pe acoperișul halei noi și pe halele mari ale bazei: aproape tot ce încape pe ele. Cu toate acoperișurile mici la un loc, plafonul ar fi circa <span data-v="pvMax"></span>.</p>
           <div class="ctrl">
             <label for="s-pv">Puterea panourilor</label><output id="o-pv" for="s-pv"></output>
             <input type="range" id="s-pv" min="0" max="1.2" step="0.1" value="1.2">
@@ -236,7 +265,7 @@
             <div id="c-months"></div>
           </div>
           <details id="t-months"><summary>Vezi cifrele pe luni</summary><div class="tblwrap" id="t-months-body"></div></details>
-          <p>La o pană de curent, rezerva vine de la UPS și de la generatoare. Ele sunt incluse în costul halei.</p>
+          <p>La o pană de curent, rezerva vine de la UPS-uri și de la generatorul pe gaz. Ele sunt incluse în costul halei.</p>
           <h3>De ce rămâne rețeaua baza</h3>
           <ul>
             <li>Noaptea panourile nu produc nimic.</li>
@@ -302,6 +331,12 @@
           <h3>Investiția: <span data-v="capexTotal"></span></h3>
           <div class="bars" id="c-capex"></div>
           <p data-v="saveLine"></p>
+          <details><summary>Vezi cei <span data-v="hallCost"></span> pe linii</summary>
+            <div class="tblwrap"><table class="txt" id="t-hall"></table></div>
+            <p class="fine">Este o estimare din repere publice și din prețuri unitare, fără oferte. Intervalul realist pentru tot ce nu este server sau panou este <span data-v="hallRange"></span>. Prețul generatorului pe gaz este cel mai nesigur, <span data-v="genRange"></span>, și cere două sau trei oferte. Folosirea transformatoarelor existente economisește puțin, circa 0,1 mil. €, pentru că legătura până la hală, tabloul de sosire și tariful pentru sporul de putere se plătesc oricum. Prețurile echipamentelor cresc cu circa 13% pe an în Europa.</p>
+            <p class="fine">Repere folosite: o estimare separată, făcută de jos în sus, linie cu linie, și două repere publice. Turner &amp; Townsend dă pentru 2026–27 o medie europeană de circa 11,6 mil. € pe MW la centre mari, iar un proiect de 200 MW din România iese la circa 7 mil. € pe MW. Le-am ajustat pentru un centru mic, răcit cu lichid.</p>
+          </details>
+          <p class="fine" data-v="doljLine"></p>
           <h3>Un an de funcționare</h3>
           <div id="money-ctrls"></div>
           <div class="tblwrap"><table id="t-pl"></table></div>
@@ -335,7 +370,9 @@
             <p class="fine">Linia groasă este varianta aleasă. Sub zero, banii sunt încă blocați în proiect. Peste zero, investiția proprie s-a întors. Atinge un an ca să vezi cifrele lui.</p>
           </div>
           <p data-v="tenLine"></p>
-          <details><summary>Vezi tabelul pe ani</summary><div class="tblwrap"><table id="t-ten"></table></div></details>
+          <details><summary>Vezi tabelul pe ani</summary><div class="tblwrap"><table id="t-ten"></table></div>
+            <p class="fine">Sume în milioane de euro. Fiecare cifră este rotunjită separat, la două zecimale. De aceea, adunate cu creionul, rândurile pot da o diferență de 0,01 sau 0,02.</p>
+          </details>
           <h3>În ce an se întorc banii, după preț și ocupare</h3>
           <div class="tblwrap"><table class="sens" id="t-sens"></table></div>
           <p class="fine">Pe rânduri este prețul unei ore de GPU, în euro. Pe coloane este ocuparea, adică în cât din timp sunt închiriate GPU-urile. Apasă pe o căsuță ca să folosești acele valori în tot planul. Căsuța încadrată este varianta de acum.</p>
@@ -346,15 +383,23 @@
           <p>Pentru bancă am făcut un al doilea calcul, mai aspru și cu alte reguli. El pornește de la contracte ferme pe trei ani pentru <span data-v="firmShare"></span> din capacitate, adică <span data-v="firmGpu"></span> de GPU-uri. Creditul pentru echipamente se plătește înapoi tot în trei ani.</p>
           <p>Banca se uită la un număr numit pe scurt <b>DSCR</b>, gradul de acoperire a ratelor. El spune de câte ori acoperă banii câștigați în anul cel mai greu rata de plătit la bancă în acel an. Băncile cer cel puțin <b data-v="dscrTarget"></b>. Fără grant iese <b data-v="dscr0"></b>, sub prag.</p>
           <div class="tblwrap"><table id="t-bank"></table></div>
-          <p class="fine">Sume în milioane de euro. De finanțat sunt în total circa <span data-v="bankNeed"></span>: investiția, plus 5% pentru cheltuieli neprevăzute, bani de lucru pentru primele luni și dobânda din timpul construcției.</p>
+          <p class="fine">Sume în milioane de euro. De finanțat sunt în total circa <span data-v="bankNeed"></span>: investiția de <span data-v="bankCapex"></span>, plus 5% pentru cheltuieli neprevăzute (<span data-v="bankCont"></span>), bani de lucru pentru primele luni (<span data-v="bankWc"></span>) și dobânda din timpul construcției (<span data-v="bankIdc"></span>).</p>
+          <p data-v="bankSplit"></p>
+          <p class="fine">Banii proprii înseamnă bani aflați în cont, dovediți băncii înainte de prima tragere din credit.</p>
           <h4>Cum se ajunge la <span data-v="dscrTarget"></span> fără grant</h4>
           <div class="tblwrap"><table class="txt" id="t-levers"></table></div>
+          <p class="fine">Sume în milioane de euro. Primul rând arată procentul exact la care acoperirea ajunge la <span data-v="dscrTarget"></span>. Planul pentru bancă îl scrie rotunjit în sus: bani proprii de <span data-v="leverRound"></span> din suma de finanțat, adică circa <span data-v="leverRoundEq"></span>.</p>
           <p class="note" data-v="leverLine"></p>
           <h4>Dacă merge mai prost sau mai bine, fără grant</h4>
           <ul id="l-sens"></ul>
           <p data-v="noContractLine"></p>
           <p>În anul <span data-v="refreshYear"></span> se înlocuiesc GPU-urile. Costă <b data-v="refreshCost"></b>, din care <span data-v="refreshCash"></span> vin din banii strânși de centru până atunci, iar restul din credit.</p>
           <p class="fine">De ce diferă cele două calcule: graficul de mai sus merge pe piața liberă, cu clienți care vin treptat. Calculul pentru bancă pornește de la contracte semnate dinainte.</p>
+          <h4>Cât schimbă riscurile halei noi, fără grant</h4>
+          <ul id="l-hall"></ul>
+          <p>Concluziile rămân aceleași. Fără contracte ferme, proiectul nu își plătește ratele. Cu contracte pe 3 ani rămâne sub pragul băncilor. Cu contracte și rate pe 4 ani trece de prag, cât timp hala nu ajunge la capătul de sus al intervalului.</p>
+          <h4>Garanțiile, la o hală nouă</h4>
+          <p>Garanția pe clădire se formează mai încet. La început, banca poate lua ipotecă doar pe teren. Hala se poate ipoteca abia după recepție și după înscrierea ei în cartea funciară, sau pe stadii de lucru, dacă banca acceptă. O hală făcută special pentru un centru de date, lângă o platformă chimică, se evaluează prudent, sub cât a costat.</p>
         </article>
 
         <article class="chapter" data-title="Fonduri europene" data-view="overview" hidden>
@@ -362,13 +407,15 @@
           <h2>Ce bani europeni se pot lua în Vâlcea</h2>
           <p>Am căutat un grant la care proiectul să fie eligibil, adică să îndeplinească condițiile. Starea este cea din 26 noiembrie 2026.</p>
           <p class="note"><b>Pentru proiectul așa cum este, adică noi cumpărăm GPU-uri și închiriem putere de calcul, niciun grant nu poate fi pus cinstit într-un plan pentru bancă. Cifra de planificare este <span data-v="fundPlan"></span>.</b></p>
+          <p>Hala nouă nu schimbă nimic în bine aici. Cazul de bază rămâne fără grant.</p>
           <p>Un <b>apel</b>, adică perioada în care un program primește cereri, este deschis acum, iar Vâlcea este eligibilă. Dar el plătește dezvoltarea sau fabricarea unei tehnologii, nu folosirea ei.</p>
           <p>Un grant apare doar ca scenariu optimist, de <span data-v="fundOpt"></span> milioane de euro, cu plafon la <span data-v="fundCap"></span>. Și doar dacă proiectul este refăcut în jurul unei cercetări proprii reale, împreună cu un partener de cercetare. Suma nu poate fi promisă: depinde de apel, de mărimea firmei și de un consultant.</p>
           <h3>Programele pe care le-am verificat</h3>
           <div class="progs" id="funds"></div>
           <h3>Regulile care contează</h3>
           <ul>
-            <li><b>Nimic înainte de cerere.</b> Nu se comandă nimic și nu începe nicio lucrare înainte de depunerea cererii, pentru nicio parte a centrului.</li>
+            <li><b>Nimic înainte de cerere.</b> Nu se comandă nimic și nu începe nicio lucrare înainte de depunerea cererii, pentru nicio parte a centrului. Regula privește acum și contractul de construcție a halei.</li>
+            <li><b>Construcțiile sunt plafonate.</b> În varianta de consultare a apelului STEP, lucrările de construcții puteau fi cel mult 20% din cheltuielile eligibile. Hala nouă ar fi deci plătită aproape toată din banii firmei.</li>
             <li><b>Cel puțin 25% contribuție proprie</b>, din bani fără niciun sprijin public. În plus, firma trebuie să arate că poate finanța tot restul și că poate plăti în avans, pentru că grantul vine după ce banii au fost cheltuiți.</li>
             <li><b>Mărimea firmei</b> se socotește împreună cu firmele legate de ea.</li>
             <li><b>Investiția se păstrează</b> trei până la cinci ani. Înlocuirea GPU-urilor din anul 6 poate cădea în această perioadă.</li>
@@ -389,7 +436,7 @@
           <div class="tblwrap"><table id="t-team"></table></div>
           <h3>Ce se dă în afară</h3>
           <ul>
-            <li>Întreținerea generatoarelor, a răcirii și a postului de transformare, prin contracte cu producătorii.</li>
+            <li>Întreținerea generatorului pe gaz, a răcirii și a instalațiilor electrice, prin contracte cu producătorii.</li>
             <li>Contabilitatea, partea juridică și consultanța pentru fonduri.</li>
           </ul>
           <h3>De unde vin oamenii</h3>
@@ -402,25 +449,51 @@
           <p class="note">Nu trebuie să fii inginer ca să conduci afacerea. Primul angajat important este un director tehnic care a mai construit sau a mai operat un centru de date.</p>
         </article>
 
-        <article class="chapter" data-title="Calendarul" data-view="overview" hidden>
+        <article class="chapter" data-title="Calendarul" data-view="building" hidden>
           <p class="eyebrow"></p>
           <h2>De la idee la primul client</h2>
-          <p>Drumul durează aproximativ <b><span data-v="calTotal"></span> de luni</b>. Mai mult de jumătate din timp trece cu teste, avize și finanțare, înainte de prima lucrare.</p>
+          <p>Drumul durează aproximativ <b><span data-v="calTotal"></span> de luni</b>: start în ianuarie 2027 și punere în funcțiune în <b data-v="calEnd"></b>. Mai mult de jumătate din timp trece cu teste, avize și finanțare, înainte de prima lucrare. Hala nouă adaugă circa <span data-v="extraMonths"></span> luni față de varianta dinainte, cu hala existentă.</p>
           <div class="act">
             <div class="row">
               <button type="button" class="btn big" id="b-build" aria-pressed="false">▶ Construiește</button>
               <output id="o-build" for="s-build"></output>
             </div>
-            <input type="range" id="s-build" min="0" max="23" step="0.25" value="23" aria-label="Luna din calendar">
+            <input type="range" id="s-build" min="0" max="34" step="0.25" value="34" aria-label="Luna din calendar">
           </div>
           <div class="gantt" id="c-gantt"></div>
-          <p class="fine">Barele șterse sunt pregătirea, cele pline sunt lucrările. Mută cursorul și urmărește macheta cum se completează.</p>
+          <p class="fine">Barele șterse sunt pregătirea, iar cele pline sunt lucrările. Romburile marchează două momente: decizia de finanțare și punerea în funcțiune. Mută cursorul și urmărește macheta cum se completează.</p>
+          <h3>Ce se vede în machetă, etapă cu etapă</h3>
           <ul>
-            <li><b>Locul există deja.</b> Nu căutăm teren și nu ridicăm o clădire. Asta scutește câteva luni.</li>
-            <li><b>Avizul de racordare</b> dictează în continuare ritmul.</li>
-            <li><b>Fondurile europene</b>, dacă se cere un grant, adaugă luni de evaluare și cer ca nimic să nu fie comandat înainte de depunere.</li>
-            <li><b>Echipamentele</b> au termene lungi: transformatoarele și generatoarele se comandă cu 8–12 luni înainte, GPU-urile cu 3–6 luni.</li>
+            <li><b>Până în luna 19: terenul gol.</b> Curtea de pietriș este eliberată și curățată. În acest timp se fac testele, proiectul, autorizația și contractele.</li>
+            <li><b>Lunile 19–21: platforma și fundațiile.</b> Se toarnă platforma de beton pentru instalații și placa de fundație a halei.</li>
+            <li><b>Lunile 20–28: hala.</b> De pe placă se ridică structura metalică și pereții, apoi vine acoperișul, apoi compartimentele dinăuntru.</li>
+            <li><b>Lunile 22–29: curentul și gazul.</b> Se face legătura electrică la cele două transformatoare existente și racordul de gaz pentru generator.</li>
+            <li><b>Lunile 27–32: instalațiile.</b> Răcirea, generatorul pe gaz, tablourile electrice și UPS-urile. În lunile 27–31 se pun și panourile pe acoperișuri.</li>
+            <li><b>Lunile 30–33: calculatoarele.</b> Serverele GPU sunt comandate, livrate și montate.</li>
+            <li><b>Lunile 33–34: pornirea.</b> Probe, recepție, autorizația de securitate la incendiu și primul client.</li>
           </ul>
+          <h3>Ce dictează ritmul</h3>
+          <ul>
+            <li><b>Decizia de finanțare</b> vine în luna 18, la mijlocul lui 2028. Până atunci se fac testele, proiectul, autorizația și contractele cu clienții. Comenzile și lucrările încep abia după ea.</li>
+            <li><b>Generatorul pe gaz</b> are cel mai lung termen de livrare: 9–14 luni de la comandă, uneori până la 18. Se comandă imediat după decizia de finanțare și sosește în lunile 28–33. De el depinde data pornirii.</li>
+            <li><b>Celelalte echipamente:</b> tablourile electrice vin în 6–12 luni, UPS-urile în 7–11 luni, iar GPU-urile în 2–6 luni.</li>
+            <li><b>Sporul de putere și racordul de gaz</b> durează fiecare 6–12 luni de la cerere.</li>
+            <li><b>Fondurile europene</b>, dacă se cere un grant, adaugă luni de evaluare și cer ca nimic să nu fie comandat înainte de depunere.</li>
+          </ul>
+          <p class="fine">Termenele de livrare vin din surse din 2026, mai ales americane.</p>
+          <h3>Ce cere autorizarea unei clădiri noi</h3>
+          <p>O clădire nouă trece prin tot lanțul de autorizare:</p>
+          <ol>
+            <li>Studiu geotehnic și ridicare topografică, adică măsurarea exactă a terenului.</li>
+            <li>Certificat de urbanism: hârtia prin care primăria spune ce se poate construi acolo și ce avize trebuie.</li>
+            <li>Avizele și proiectul, verificat de verificatori atestați.</li>
+            <li>Autorizația de construire, apoi anunțul de începere a lucrărilor.</li>
+            <li>La sfârșit: recepția lucrărilor, autorizația de securitate la incendiu și înscrierea halei în cartea funciară.</li>
+          </ol>
+          <p>Pe lângă acestea, agenția de mediu hotărăște dacă trebuie o evaluare a impactului, iar calea ferată poate cere un aviz, dacă hala cade în zona de protecție a triajului. Generatorul pe gaz se înregistrează ca instalație de ardere înainte de pornire.</p>
+          <p>Trei răspunsuri timpurii hotărăsc dacă datele se țin: certificatul de urbanism, soluția distribuitorului pentru sporul de putere și răspunsul operatorului de gaz. Certificatul de urbanism spune două lucruri: ce condiții pune vecinătatea platformei chimice și dacă se cere un plan urbanistic zonal, adică un plan de urbanism aprobat de consiliul local pentru zona respectivă. Într-o zonă industrială existentă, un astfel de plan probabil nu este necesar. Dacă se cere, adaugă 9–15 luni.</p>
+          <p class="fine">Din 25 august 2026, autorizarea construcțiilor se face după o lege nouă, Legea 169/2026, numită Codul amenajării teritoriului, urbanismului și construcțiilor. După presă și avocați, autorizația de construire se dă în cel mult 30 de zile de la dosarul complet, iar avizele vin printr-o comisie unică, tot în 30 de zile. Am verificat doar din surse secundare, iar comisiile abia se înființau în toamna lui 2026. Proiectantul confirmă pe textul oficial. Taxele de autorizare sunt cuprinse în linia de proiectare și avize din costul halei.</p>
+          <p class="note"><b>Varianta mai rapidă:</b> dacă firma începe hala din bani proprii imediat după autorizația de construire, fără să aștepte decizia băncii, centrul poate porni în trimestrul 2 din 2029. Riscul este că ridică hala, de circa 2 mil. €, înainte de a avea contractele cu clienții.</p>
           <p class="note">„Pasul zero”, cu 1–2 servere ținute într-un centru de date existent, se poate face chiar din primele luni și aduce primii clienți înainte ca al nostru să fie gata.</p>
         </article>
 
@@ -429,33 +502,36 @@
           <h2>De ce mărimea Medie</h2>
           <p>În bază încap două mărimi. A treia, cea Mare, nu încape.</p>
           <div class="tblwrap"><table class="cmp" id="t-cmp"></table></div>
-          <p class="fine"><span data-v="caseNow"></span> Veniturile și profitul sunt pentru un an obișnuit. Mărimea Pilot este calculată doar pentru comparație.</p>
-          <p><b>Recomandare:</b> mărimea Medie este cât poate primi hala. Mărimea Pilot ar încăpea în hala liberă 2 și rămâne primul pas prudent, dacă pentru mărimea Medie nu se pot semna contracte ferme. Calculul pentru bancă spune același lucru: fără contracte ferme, proiectul nu poate fi finanțat.</p>
+          <p class="fine"><span data-v="caseNow"></span> Veniturile și profitul sunt pentru un an obișnuit. Mărimea Pilot este calculată doar pentru comparație. Ea ar intra într-o hală existentă, de aceea hala și instalațiile ei sunt socotite la costul pe MW din varianta dinainte, fără clădire nouă.</p>
+          <p><b>De ce Medie:</b> 1 MW este mărimea hotărâtă de proprietar, iar hala nouă se face pe măsura ei. Mărimea Pilot ar încăpea în hala liberă 2 și rămâne primul pas prudent, dacă pentru mărimea Medie nu se pot semna contracte ferme. Calculul pentru bancă spune același lucru: fără contracte ferme, proiectul nu poate fi finanțat.</p>
           <p class="note" data-v="prudentLine"></p>
         </article>
 
         <article class="chapter" data-title="Riscuri" data-view="overview" hidden>
           <p class="eyebrow"></p>
           <h2>Ce poate merge prost și ce facem</h2>
-          <h3>Riscurile locului</h3>
+          <h3>Riscurile locului și ale halei noi</h3>
           <div class="risks">
-            <div class="risk"><h4>Aerul de lângă platforma chimică</h4><p class="lvl"><span>Șanse de măsurat</span><span class="hi">Lovitură mare</span></p><p>Baza este lângă o platformă chimică mare și o centrală electrică. Gazele corozive strică electronica. Ghidul de specialitate BICSI 002 recomandă 8 km față de uzinele chimice și 1,6 km față de căile ferate. Presa a scris despre o scurgere de clor pe platformă pe 13 noiembrie 2026. <b>Ce facem:</b> un test de coroziune de 30 de zile, cu plăcuțe de cupru și de argint, înainte de orice decizie. Apoi hale închise, răcire cu lichid și filtre chimice.</p></div>
-            <div class="risk"><h4>Zona Seveso</h4><p class="lvl"><span>Șanse de verificat</span><span class="hi">Lovitură mare</span></p><p>Așa se numește zona de siguranță din jurul uzinelor care lucrează cu substanțe periculoase. <b>Ce facem:</b> verificăm dacă baza este în această zonă și ce se poate face acolo.</p></div>
-            <div class="risk"><h4>Vibrațiile de la triaj</h4><p class="lvl"><span class="mid">Șanse medii</span><span class="mid">Lovitură medie</span></p><p>Baza se întinde de-a lungul triajului de cale ferată. <b>Ce facem:</b> măsurăm vibrațiile. Dacă este nevoie, rackurile stau pe suporți care le amortizează.</p></div>
-            <div class="risk"><h4>Hala este la limită</h4><p class="lvl"><span class="mid">Șanse medii</span><span class="mid">Lovitură medie</span></p><p>Centrul cere circa <span data-v="needM2"></span> m², iar hala are <span data-v="hallM2"></span> m² măsurați din satelit. <b>Ce facem:</b> măsurăm înăuntru. Dacă nu sunt liberi <span data-v="hallMinM2"></span> m², centrul iese de circa <span data-v="itSmall"></span>.</p></div>
+            <div class="risk"><h4>Aerul de lângă platforma chimică</h4><p class="lvl"><span>Șanse de măsurat</span><span class="hi">Lovitură mare</span></p><p>Baza este lângă o platformă chimică mare și o centrală electrică. Gazele corozive strică electronica. Ghidul de specialitate BICSI 002 recomandă 8 km față de uzinele chimice și 1,6 km față de căile ferate. Pe 13 noiembrie 2026, o scăpare de clor de pe platformă, de circa 10–15 kg după presă, a dus la mesaje RO-ALERT în zonă și la evacuarea a circa 260 de angajați ai platformei. Măsurătorile făcute la 2–4 km au arătat zero. <b>Ce facem:</b> un test de coroziune de 30 de zile, cu plăcuțe de cupru și de argint, înainte de orice decizie. Apoi încăperi etanșe, răcire cu lichid, filtre chimice și detecție de clor.</p></div>
+            <div class="risk"><h4>Autorizarea lângă platforma chimică</h4><p class="lvl"><span>Șanse de verificat</span><span class="hi">Lovitură mare</span></p><p>Legea cere autorităților să controleze construcțiile noi din vecinătatea uzinelor cu pericol de accident major, numite amplasamente Seveso. Platforma lucrează cu clor și este de așteptat să fie un astfel de amplasament. O clădire nouă intră sigur sub această verificare, iar autoritățile pot pune condiții sau pot refuza. <b>Ce facem:</b> cerem în scris încadrarea platformei și zonele ei de impact de la ISU Vâlcea și de la APM Vâlcea, adică inspectoratul pentru situații de urgență și agenția de mediu. Cerem certificatul de urbanism din primele luni. Soluția de rezervă este hala liberă 1 sau alt amplasament.</p></div>
+            <div class="risk"><h4>Pământul de sub hală</h4><p class="lvl"><span>Șanse de măsurat</span><span class="mid">Lovitură medie</span></p><p>Nu știm ce pământ este sub terenul halei. Lângă o platformă chimică și un triaj pot fi umpluturi sau pământ contaminat, ceea ce poate scumpi fundațiile. <b>Ce facem:</b> studiul geotehnic, în primele trei luni. Costul halei are o rezervă de 0,36 mil. € pentru asta și pentru creșterea prețurilor.</p></div>
+            <div class="risk"><h4>Hala costă mai mult sau durează mai mult</h4><p class="lvl"><span class="mid">Șanse medii</span><span class="mid">Lovitură medie</span></p><p>Cei <span data-v="hallCost"></span> pentru hală și instalații sunt o estimare fără oferte, iar intervalul realist este <span data-v="hallRange"></span>. Prețurile echipamentelor cresc cu circa 13% pe an în Europa, iar iarna poate încetini șantierul. <b>Ce facem:</b> cerem două sau trei oferte pentru generatorul pe gaz, al cărui preț este cel mai nesigur. Bugetul are o rezervă pentru clădire și încă 5% pentru cheltuieli neprevăzute.</p></div>
+            <div class="risk"><h4>Transformatoarele existente sunt prea mici</h4><p class="lvl"><span>Șanse de verificat</span><span>Lovitură mică</span></p><p>Puterea lor nu este confirmată. Dacă nu ajung, se adaugă două transformatoare noi, cu circa <span data-v="trafoExtra"></span>. <b>Ce facem:</b> citim plăcuțele și cerem de la distribuitor puterea aprobată a bazei, din primele săptămâni.</p></div>
+            <div class="risk"><h4>Un singur generator, pe gaz</h4><p class="lvl"><span>Șanse de verificat</span><span class="mid">Lovitură medie</span></p><p>Racordul de gaz, debitul și presiunea nu sunt confirmate. Generatorul este unul singur și nu are combustibil pe loc, deci centrul este sub nivelul numit Tier III, cerut de unii clienți. <b>Ce facem:</b> întrebăm operatorul de gaz din primele săptămâni și prevedem un punct de racord pentru un generator mobil închiriat. Un al doilea generator ar costa circa <span data-v="gen2Extra"></span>.</p></div>
+            <div class="risk"><h4>Vibrațiile de la triaj</h4><p class="lvl"><span class="mid">Șanse medii</span><span class="mid">Lovitură medie</span></p><p>Baza se întinde de-a lungul triajului de cale ferată, iar hala nouă ar sta, în așezarea orientativă din machetă, la circa <span data-v="railM"></span> de metri de gardul lui. <b>Ce facem:</b> măsurăm vibrațiile pe terenul halei. Dacă este nevoie, rackurile stau pe suporți care le amortizează.</p></div>
             <div class="risk"><h4>Acoperișurile nu țin panourile</h4><p class="lvl"><span class="mid">Șanse medii</span><span>Lovitură mică</span></p><p><b>Ce facem:</b> o expertiză a structurii. Mai puține panouri schimbă puțin: soarele acoperă oricum doar <span data-v="coverage"></span> din consum.</p></div>
-            <div class="risk"><h4>Fără grant</h4><p class="lvl"><span class="hi">Șanse mari</span><span class="hi">Lovitură mare</span></p><p>Este cazul probabil: niciun grant nu se potrivește proiectului așa cum este. Acoperirea ratelor, numărul la care se uită banca, este atunci <span data-v="dscr0"></span>, sub pragul de <span data-v="dscrTarget"></span>. <b>Ce facem:</b> contracte ferme pe patru ani sau pentru mai multă capacitate, ori mai mulți bani proprii. Vezi capitolul „Zece ani”.</p></div>
+            <div class="risk"><h4>Fără grant</h4><p class="lvl"><span class="hi">Șanse mari</span><span class="hi">Lovitură mare</span></p><p>Este cazul probabil: niciun grant nu se potrivește proiectului așa cum este. Acoperirea ratelor, numărul la care se uită banca, este atunci <span data-v="dscr0"></span>, sub pragul de <span data-v="dscrTarget"></span>. <b>Ce facem:</b> contracte ferme pe patru ani ori mai mulți bani proprii. Contractele pe trei ani pentru mai multă capacitate ajută, dar singure nu ajung la prag. Vezi capitolul „Zece ani”.</p></div>
           </div>
           <h3>Riscurile afacerii</h3>
           <div class="risks">
             <div class="risk"><h4>Nu vin clienții</h4><p class="lvl"><span class="hi">Șanse mari</span><span class="hi">Lovitură mare</span></p><p>Fără contracte, calculatoarele stau și pierd valoare. <b>Ce facem:</b> contracte ferme înainte de comanda echipamentelor și „pasul zero”, ca să avem deja clienți.</p></div>
             <div class="risk"><h4>Scade chiria GPU-urilor</h4><p class="lvl"><span class="hi">Șanse mari</span><span class="hi">Lovitură mare</span></p><p>Prețurile se pot schimba cu zeci de procente într-un an. <b>Ce facem:</b> contracte pe 1–3 ani cu preț fix și planul făcut pe prețuri prudente.</p></div>
-            <div class="risk"><h4>Racordul întârzie sau costă mult</h4><p class="lvl"><span class="mid">Șanse medii</span><span class="hi">Lovitură mare</span></p><p>Distribuitorul poate cere întăriri de rețea plătite de noi. <b>Ce facem:</b> întrebăm din primele săptămâni câtă putere are baza și ce cere un racord de <span data-v="gridReq"></span>.</p></div>
+            <div class="risk"><h4>Racordul întârzie sau costă mult</h4><p class="lvl"><span class="mid">Șanse medii</span><span class="hi">Lovitură mare</span></p><p>Distribuitorul poate cere întăriri de rețea plătite de noi. <b>Ce facem:</b> întrebăm din primele săptămâni câtă putere are baza și ce cere un spor de putere de <span data-v="gridReq"></span>.</p></div>
             <div class="risk"><h4>Se scumpește curentul</h4><p class="lvl"><span class="mid">Șanse medii</span><span class="mid">Lovitură medie</span></p><p>Curentul este cea mai mare cheltuială lunară. <b>Ce facem:</b> panouri proprii și contract de energie pe termen lung.</p></div>
-            <div class="risk"><h4>Echipamentul se demodează</h4><p class="lvl"><span class="hi">Șanse mari</span><span class="mid">Lovitură medie</span></p><p>O generație nouă de GPU-uri apare la 1–2 ani. <b>Ce facem:</b> punem bani deoparte pentru înlocuirea din anul 6 și amenajăm hala astfel încât să primească rackuri mai puternice.</p></div>
+            <div class="risk"><h4>Echipamentul se demodează</h4><p class="lvl"><span class="hi">Șanse mari</span><span class="mid">Lovitură medie</span></p><p>O generație nouă de GPU-uri apare la 1–2 ani. <b>Ce facem:</b> punem bani deoparte pentru înlocuirea din anul 6 și proiectăm hala astfel încât să primească rackuri mai puternice.</p></div>
             <div class="risk"><h4>Concurenți mult mai mari</h4><p class="lvl"><span class="mid">Șanse medii</span><span class="mid">Lovitură medie</span></p><p>Centrele mari pot lua clienții mari și oamenii buni. <b>Ce facem:</b> țintim clienții mici și mijlocii și oferim ce un gigant nu oferă, adică flexibilitate și răspuns rapid.</p></div>
             <div class="risk"><h4>Lipsesc oamenii pricepuți</h4><p class="lvl"><span class="mid">Șanse medii</span><span class="mid">Lovitură medie</span></p><p>Meseria este nouă în zonă. <b>Ce facem:</b> director tehnic cu experiență angajat devreme, oameni formați aici și contracte de întreținere cu producătorii.</p></div>
-            <div class="risk"><h4>Se strică ceva important</h4><p class="lvl"><span>Șanse mici</span><span class="hi">Lovitură mare</span></p><p>Un incendiu sau o defecțiune la răcire poate opri totul. <b>Ce facem:</b> echipamente dublate, stingere automată, asigurare, probe lunare cu generatoarele.</p></div>
+            <div class="risk"><h4>Se strică ceva important</h4><p class="lvl"><span>Șanse mici</span><span class="hi">Lovitură mare</span></p><p>Un incendiu sau o defecțiune la răcire poate opri totul. <b>Ce facem:</b> echipamente dublate, în afară de generator, stingere automată, asigurare și probe lunare cu generatorul.</p></div>
           </div>
         </article>
 
@@ -464,19 +540,22 @@
           <h2>Ce facem întâi</h2>
           <h3>Primele 90 de zile</h3>
           <ol>
-            <li><b>Testul de coroziune.</b> Durează 30 de zile, cu plăcuțe de cupru și de argint puse în hală.</li>
-            <li><b>Zona Seveso.</b> Întrebăm la inspectoratul județean pentru situații de urgență și la agenția de mediu.</li>
-            <li><b>Vibrațiile.</b> Le măsurăm lângă triaj.</li>
-            <li><b>Hala.</b> O măsurăm pe dinăuntru și cerem o expertiză a structurii, pentru hală și pentru acoperișuri.</li>
-            <li><b>Curentul.</b> Întrebăm Distribuție Oltenia câtă putere are baza și ce cere un racord de <span data-v="gridReq"></span>.</li>
-            <li><b>Cartea funciară.</b></li>
+            <li><b>Testul de coroziune.</b> Durează 30 de zile, cu plăcuțe de cupru și de argint puse pe terenul halei noi.</li>
+            <li><b>Platforma chimică.</b> Cerem în scris, de la inspectoratul pentru situații de urgență și de la agenția de mediu, încadrarea platformei și zonele ei de impact.</li>
+            <li><b>Certificatul de urbanism.</b> Îl cerem din primele luni. Este prima poartă de decizie: spune ce condiții pune vecinătatea platformei chimice.</li>
+            <li><b>Pământul și vibrațiile.</b> Studiu geotehnic, ridicare topografică și măsurarea vibrațiilor pe terenul halei.</li>
+            <li><b>Transformatoarele.</b> Citim plăcuțele, verificăm starea lor și aflăm pe ce linii stau.</li>
+            <li><b>Curentul.</b> Întrebăm Distribuție Oltenia câtă putere are baza aprobată și ce cere un spor de putere de <span data-v="gridReq"></span>. Cerem și confirmarea scrisă că un generator de rezervă, care nu lucrează în paralel cu rețeaua, nu schimbă felul în care distribuitorul încadrează baza.</li>
+            <li><b>Gazul.</b> Întrebăm operatorul de gaz dacă poate da circa <span data-v="gas"></span> pe oră, la presiunea cerută de motor.</li>
+            <li><b>Acoperișurile.</b> Cerem o expertiză a structurii lor, pentru panouri.</li>
+            <li><b>Cartea funciară.</b> Verificăm perimetrul și pregătim numărul cadastral propriu pentru terenul halei.</li>
             <li><b>Clienții.</b> Vorbim cu doi sau trei posibili clienți despre contracte ferme.</li>
             <li><b>Fondurile.</b> Vorbim cu un consultant pentru fonduri europene.</li>
           </ol>
           <h3>Apoi</h3>
-          <ol start="9">
-            <li>Studiul de fezabilitate.</li>
-            <li>Cererea pentru avizul de racordare.</li>
+          <ol start="12">
+            <li>Studiul de fezabilitate și proiectul.</li>
+            <li>Autorizația de construire.</li>
             <li>Discuția cu banca, înainte de orice comandă.</li>
           </ol>
           <p class="note"><b>Decizia care lipsește:</b> câți bani proprii pot fi puși în joc. De ea depinde dacă se merge pe mărimea Medie, pe Pilot sau cu un partener.</p>
@@ -485,12 +564,12 @@
             <ul>
               <li><a href="https://getdeploying.com/gpu-price-index" target="_blank" rel="noopener">GetDeploying</a>: indice de prețuri pentru GPU-uri închiriate, noiembrie 2026.</li>
               <li><a href="https://akash.network/the-bid/h100-rental-price-2026-cost-per-hour/" target="_blank" rel="noopener">Akash</a>: prețul pe oră pentru H100 la mai mulți furnizori, 2026.</li>
-              <li><a href="https://financialintelligence.ro/studiu-aei-criza-energetica-sau-criza-fabricata-pzu-ieftin-astazi-contracte-scumpe-pentru-maine/" target="_blank" rel="noopener">Financial Intelligence</a>: studiu AEI, oferte de energie de 620–700 lei pe MWh pentru firme, august 2026.</li>
+              <li><a href="https://financialintelligence.ro/studiu-aei-criza-energetica-sau-criza-fabricata-pzu-ieftin-astazi-contracte-scumpe-pentru-maine/" target="_blank" rel="noopener">Financial Intelligence</a>: studiu AEI, oferte de energie de 620–700 de lei pe MWh pentru firme, august 2026.</li>
               <li><a href="https://www.capital.ro/eurostat-romania-a-inregistrat-cea-mai-mare-crestere-a-preturilor-la-energie-electrica-cu-peste-58.html" target="_blank" rel="noopener">Capital</a>: date Eurostat despre prețul curentului pentru firme în UE.</li>
               <li><a href="https://www.romania-insider.com/romania-battery-storage-profitability-july-2026" target="_blank" rel="noopener">Romania Insider</a>: studiu ENTSO-E despre rentabilitatea bateriilor.</li>
             </ul>
           </details>
-          <p class="fine">Estimări orientative, făcute în noiembrie 2026 din prețuri publice și reguli din industrie. Costurile pentru hală, calculatoare și panouri sunt presupuneri, fără oferte de la furnizori. Măsurătorile bazei sunt din satelit. Nu înlocuiesc un studiu de fezabilitate.</p>
+          <p class="fine">Estimări orientative, versiunea 11 din 3 decembrie 2026, făcute din prețuri publice și reguli din industrie. Costurile pentru hală, calculatoare și panouri sunt presupuneri, fără oferte de la furnizori. Măsurătorile bazei sunt din satelit. Nu înlocuiesc un studiu de fezabilitate.</p>
         </article>
 
       </div>

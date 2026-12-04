@@ -1,15 +1,34 @@
 
-  /* ---------- constructia pe etape: 0 platforma, 1 racord, 2 cladire, 3 instalatii, 4 calculatoare, 5 panouri, 6 baterii, 7 pornire ---------- */
+  /* ---------- constructia pe etape: 0 platforma, 1 racord, 2 hala, 3 instalatii, 4 calculatoare, 5 panouri, 6 baterii, 7 pornire ---------- */
+  // Hala centrului este NOUA: la inceput terenul este gol, doar trasat cu var. Baza (curtile, halele vechi, gardul, postul vechi cu transformatoarele) exista dinainte.
+  //   0 platforma: se toarna betonul, din mijlocul terenului spre est si spre vest. In primele doua cincimi placa de fundatie a halei, apoi curtea instalatiilor,
+  //                trotuarul si aleea. Tarusii si varul dispar la sfarsit.
+  //   1 racord:    santul de joasa tensiune inainteaza de la postul vechi spre hala, bucata cu bucata; spre sfarsit apar racordul de gaz (postul de reglare-masurare,
+  //                daca platforma e gata) si tabloul de sosire (daca peretele exista)
+  //   2 hala:      intai urca structura si peretii, apoi se asaza acoperisul dinspre vest spre est, la urma se ridica peretii dinauntru. Peretii pornesc de pe placa
+  //                turnata: hala nu incepe inaintea placii ei si nu inainteaza mai repede decat restul betonului (k1). Asa nu sare nimic, oricum ar aseza pagina
+  //                lunile celor doua etape (in calendar ele se suprapun o luna).
+  //   3 instalatii: racitoarele, generatorul pe gaz cu postul lui de gaz, sala electrica, dulapul de cabluri, stalpii de iluminat (cele de pe pereti asteapta peretii)
+  //   4 calculatoare, 5 panouri (pe hala centrului doar dupa ce are acoperis), 6 baterii, 7 pornire: ca inainte
   function applyBuild() {
     if (!parts) return;
-    var p = parts, b = buildK, f, i, n;
-    f = b[0]; p.plat.visible = f > 0.01; p.plat.scale.set(Math.max(0.02, f), 1, Math.max(0.02, f));      // baza exista deja: curtile, halele si gardul se vad de la inceput
-    f = b[1]; p.sub.visible = f > 0.01; p.sub.scale.y = Math.max(0.02, Math.min(1, f * 1.5)); n = p.lineG.children.length;
-    for (i = 0; i < n; i++) p.lineG.children[i].visible = f > 0.01 && (n - i) <= Math.ceil(f * n);
-    f = b[2]; p.shell = 1; p.partG.visible = f > 0.01; p.partG.scale.y = Math.max(0.02, f);                // hala exista deja: peretii si podeaua se vad de la inceput; reamenajarea ridica peretii dinauntru
-    f = b[3]; [p.cool, p.gen, p.elec, p.lampG].forEach(function (g) { g.visible = f > 0.01; g.scale.y = Math.max(0.02, f); });
+    var p = parts, b = buildK, f, i, n, c, s, hf, k0, k1, gk;
+    f = b[0]; k0 = Math.min(1, f / 0.4); k1 = Math.max(0, Math.min(1, (f - 0.4) / 0.6));
+    p.slabG.visible = k0 > 0.01; p.slabG.scale.x = Math.max(0.02, k0);
+    p.plat.visible = k1 > 0.01; p.plat.scale.x = Math.max(0.02, k1); p.markG.visible = f < 0.999;
+    hf = b[2] >= 0.999 && k1 >= 0.999 ? 1 : Math.min(b[2], k1);
+    p.shell = Math.min(1, hf / 0.55); p.roofB = Math.max(0, Math.min(1, (hf - 0.55) / 0.27)); p.partK = Math.max(0, Math.min(1, (hf - 0.82) / 0.18));
+    p.floorM.visible = p.shell >= 0.999;                                                                   // pana se inchid peretii se vede placa de beton; apoi podeaua tehnica
+    f = b[1]; n = p.lineG.children.length;                                                                 // postul vechi (p.sub) exista dinainte: nu se atinge
+    for (i = 0; i < n; i++) { c = p.lineG.children[i]; s = c.userData.seg; var ff = Math.max(0, Math.min(1, (f - s[0]) / Math.max(1e-4, s[1] - s[0]))); c.visible = ff > 0.004; c.scale[s[2]] = Math.max(0.004, ff); }
+    p.incG.visible = f > 0.9 && p.shell >= 0.999;
+    gk = Math.max(0, Math.min(1, (f - 0.6) / 0.3)); p.gasG.visible = gk > 0.01 && k1 >= 0.999; p.gasG.scale.y = Math.max(0.02, gk);     // racordul de gaz: postul de reglare-masurare de la marginea platformei
+    f = b[3]; [p.cool, p.gen, p.elec, p.lampG, p.cabB].forEach(function (g) { g.visible = f > 0.01; g.scale.y = Math.max(0.02, f); });
+    if (p.shell < 0.999) p.elec.visible = p.cabB.visible = false;
     f = b[4]; p.itg.visible = f > 0.01; p.rk.count = Math.round(p.n1 * f); p.rk2.count = Math.round(p.n2 * f); p.itx.visible = f > 0.5; p.rack.g.visible = f > 0.9;
-    f = b[5]; if (p.tables) { p.tables.count = Math.round(p.nT * f); p.inv.visible = f > 0.2; p.pvG.visible = f > 0.05; }
+    f = b[5]; if (p.tables) p.tables.count = Math.round(p.nT * f);
+    if (p.inv) p.inv.visible = f > 0.2; p.pvG.visible = f > 0.05;
+    p.pvHall.visible = f > 0.02 && p.roofB >= 0.999; p.pvWall.visible = f > 0.2 && p.shell >= 0.999;
     f = b[6]; p.bess.visible = f > 0.01; if (p.bessI) p.bessI.count = Math.ceil(f * p.nB);
     f = b[7]; p.fg.visible = f > 0.5; p.carsG.visible = f > 0.5; p.peopleG.visible = f > 0.5;
     shadowDirty = true;
@@ -240,7 +259,7 @@
   }
   function setLabelText(id, text) { if (labelEls[id]) labelEls[id].textContent = text; }
   var LORDER = ['building', 'pv', 'bess', 'sub', 'cool', 'gen', 'fiber', 'f_pv', 'f_bess', 'f_grid', 'f_gen', 'r_gpu', 'r_cool', 'r_net', 'r_srv', 'r_pow'], lsize = {}, lframe = 0;
-  var LPHASE = { building: 2, pv: 5, bess: 6, sub: 1, gen: 3, cool: 3, fiber: 7, f_pv: 7, f_bess: 7, f_grid: 7, f_gen: 7, r_gpu: 4, r_cool: 4, r_net: 4, r_srv: 4, r_pow: 4 };
+  var LPHASE = { building: 2, pv: 5, bess: 6, sub: -1, gen: 3, cool: 3, fiber: 7, f_pv: 7, f_bess: 7, f_grid: 7, f_gen: 7, r_gpu: 4, r_cool: 4, r_net: 4, r_srv: 4, r_pow: 4 };
   function stepLabels() {
     if (!L) return;
     var w = host.clientWidth, h = host.clientHeight, refresh = (lframe++ % 45) === 0;
@@ -249,7 +268,7 @@
       var id = LORDER[n], elx = labelEls[id]; if (!elx) continue;
       var a = L.anchors[id];
       var isRack = id.charAt(0) === 'r' && id.charAt(1) === '_';
-      if (!a || (id === 'building' && roofOpen) || labelOn[id] === false || isRack !== (rackK > 0.6) || buildK[LPHASE[id]] < 0.5) { elx.hidden = true; continue; }
+      if (!a || (id === 'building' && roofOpen) || labelOn[id] === false || isRack !== (rackK > 0.6) || (LPHASE[id] >= 0 && buildK[LPHASE[id]] < 0.5)) { elx.hidden = true; continue; }
       pv3.set(a[0], a[1], a[2]).project(camera);
       var x = (pv3.x + 1) / 2 * w, y = (1 - pv3.y) / 2 * h;
       var vis = pv3.z < 1 && x > 30 && x < w - 30 && y > 40 && y < h - 8;
@@ -331,17 +350,19 @@
     if (parts) {
       var e = rackK * rackK * (3 - 2 * rackK), rd = parts.rack, e2 = Math.max(0, (e - 0.25) / 0.75), e3 = Math.max(0, (e - 0.7) / 0.3);
       rd.door.rotation.y = e * 1.95; rd.server.position.x = 0.02 + 0.92 * e2; rd.cover.position.set(-0.55 * e3, 0.352 + 0.42 * e3, 0);
-      parts.partG.scale.y = Math.max(0.02, buildK[3]) * (1 - 0.85 * rackK);
+      parts.partG.scale.y = Math.max(0.02, parts.partK) * (1 - 0.85 * rackK);
     }
     if (roofGroup) {
       var target = roofOpen ? 1 : 0;
       if (Math.abs(roofK - target) > 0.001) { roofK += (target - roofK) * (reduced ? 1 : Math.min(1, dt * 4)); shadowDirty = true; } else roofK = target;
       var op = 1 - roofK; for (i = 0; i < ROOFM.length; i++) ROOFM[i].opacity = op;
-      roofGroup.position.y = roofK * (L.H * 1.2 + 3); roofGroup.visible = roofK < 0.97;
-      if (wallGroup) wallGroup.scale.y = Math.max(0.02, (1 - 0.6 * roofK - 0.25 * rackK) * (parts ? parts.shell : 1));
+      var rB = parts ? parts.roofB : 1, sh = parts ? parts.shell : 1;                                   // in santier: cat din acoperis este asezat (dinspre vest) si cat au urcat peretii
+      roofGroup.position.y = roofK * (L.H * 1.2 + 3); roofGroup.visible = roofK < 0.97 && rB > 0.004;
+      roofGroup.scale.x = Math.max(0.004, rB); roofGroup.position.x = -(L.W / 2 + 0.15) * (1 - rB);
+      if (wallGroup) { wallGroup.scale.y = Math.max(0.02, (1 - 0.6 * roofK - 0.25 * rackK) * sh); wallGroup.visible = sh > 0.004; }
       if (parts) {             // sub acoperisul inchis nu se vede nimic: nu desenam interiorul
-        var showIn = roofK > 0.01 || rackK > 0.01 || !roofGroup.visible;
-        parts.elec.visible = parts.partG.visible = showIn && buildK[3] > 0.01; parts.itg.visible = showIn && buildK[4] > 0.01;
+        var showIn = roofK > 0.01 || rackK > 0.01 || !roofGroup.visible || rB < 0.999;
+        parts.elec.visible = showIn && buildK[3] > 0.01 && sh >= 0.999; parts.partG.visible = showIn && parts.partK > 0.01; parts.itg.visible = showIn && buildK[4] > 0.01;
       }
       var shade = roofK < 0.04;
       if (roofGroup.userData.shade !== shade) { roofGroup.userData.shade = shade; roofGroup.traverse(function (o) { if (o.isMesh) o.castShadow = shade; }); shadowDirty = true; }

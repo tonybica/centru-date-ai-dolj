@@ -1,19 +1,21 @@
 /* ================= APLICATIA: capitole, cifre, grafice, legatura cu macheta ================= */
 (function () {
   'use strict';
-  var M = Model, A = M.A, FU = M.FUNDS, BZ = M.BASE, BK = M.BANK, S0 = M.SCEN.mediu;
+  var M = Model, A = M.A, FU = M.FUNDS, BZ = M.BASE, BK = M.BANK, HC = M.HALL_COST, S0 = M.SCEN.mediu;
   function $(id) { return document.getElementById(id); }
-  // o singura marime: Mediu, 1 MW, in hala libera 1. Panourile si bateriile se pot muta din cursoare; grantul este o suma aleasa de cititor (0 = planul).
+  // o singura marime: Mediu, 1 MW, intr-o hala noua pe terenul bazei. Panourile si bateriile se pot muta din cursoare; grantul este o suma aleasa de cititor (0 = planul).
   var st = { it: S0.it, pv: S0.pv, bess: S0.bess, hour: 13, month: 6, wx: 1, ch: 0, playing: false, fund: FU.plan, outage: 0, rack: false, thermal: false, buildM: null, building: false };
   var cache = { key: '', days: {}, fines: {} };
   var chapters = [].slice.call(document.querySelectorAll('.chapter'));
   var has3d = false;
   function chIndex(title) { for (var i = 0; i < chapters.length; i++) if (chapters[i].getAttribute('data-title') === title) return i; return -1; }
   var CH_PLACE = chIndex('Locul');
-  // doua cifre care nu sunt in model: cat loc liber cere centrul in hala si cat iese daca locul nu ajunge (din evaluarea bazei)
-  var HALL_MIN_M2 = 800, IT_IF_SMALL = 0.9;
-  // planul dinainte, pe teren nou: 4 MWp de panouri si 4 MWh de baterii. Folosit doar ca sa aratam de unde vine diferenta de investitie.
+  // o cifra care nu este in model: reperul din industrie pentru locul cerut de un centru, circa 800 m² pe MW (modelul da circa 770 m²)
+  var HALL_REF_M2 = 800;
+  // planul si mai vechi, pe un teren nou in Dolj: 4 MWp de panouri si 4 MWh de baterii. Apare doar intr-o propozitie de comparatie.
   var OLD_PLAN = { pv: 4, bess: 4 };
+  // calendarul porneste in ianuarie 2027; luna N inseamna N luni trecute de la start
+  var CAL_YEAR0 = 2027, CAL_END = 'trimestrul 4 din 2029';
 
   /* ---------- formatare romaneasca ---------- */
   function num(x, d) {
@@ -50,6 +52,26 @@
   function backCell(t) { return t.breakeven ? 'în anul ' + t.breakeven : 'nu'; }
   function backSent(t) { return t.breakeven ? 'banii se întorc în anul ' + t.breakeven : 'banii nu se întorc în 10 ani'; }
   function bankRow(g) { for (var i = 0; i < BK.rows.length; i++) if (BK.rows[i].grant === g) return BK.rows[i]; return null; }
+  // presupunerile proprii unei marimi (SCEN.x.a) se pun peste cele generale cat timp ruleaza fn. Pilot ar sta intr-o hala existenta,
+  // deci are costul pe MW din varianta dinainte, nu pe cel al halei noi.
+  function withScen(s, fn) {
+    var own = s.a || {}, old = {}, k;
+    for (k in own) { old[k] = A[k]; A[k] = own[k]; }
+    try { return fn(); } finally { for (k in old) A[k] = old[k]; }
+  }
+  // Ce se arata trebuie sa se si adune. Fiecare rand se rotunjeste la doua zecimale, exact cum se scrie, iar subtotalul si totalul
+  // se aduna din randurile rotunjite. Altfel, rotunjite separat, 7,05 − 6,53 apareau cu totalul 0,53.
+  function r2(x) { return (x < 0 ? -1 : 1) * +Math.abs(x).toFixed(2); }
+  function plShown(f) {       // un an obisnuit, in mil. EUR
+    var p = { rev: r2(f.rev.main), energy: r2(f.opex.energy), staff: r2(f.opex.staff), maint: r2(f.opex.maint), other: r2(f.opex.other), dep: r2(f.dep) };
+    p.ebitda = r2(p.rev - p.energy - p.staff - p.maint - p.other); p.profit = r2(p.ebitda - p.dep);
+    return p;
+  }
+  function unitShown(u) {     // costul unei ore de GPU, in EUR: barele se aduna la totalul din text
+    var parts = u.parts.map(function (q) { return [q[0], r2(q[1])]; }), total = 0;
+    parts.forEach(function (q) { total += q[1]; }); total = r2(total);
+    return { parts: parts, total: total, price: u.price, left: r2(u.price - total) };
+  }
 
   /* ---------- calcule ---------- */
   function calc() {
@@ -85,7 +107,7 @@
         : 'banii se întorc în anul ' + pr.t0.breakeven + ', fără grant.';
     return head + s + ' Planul are sens doar cu prețuri mai bune decât cele prudente sau cu contracte ferme semnate dinainte.';
   }
-  var CAL_TOTAL = 23;
+  var CAL_TOTAL = 34;
 
   function values() {
     var ph = cache.ph, y = cache.year, f = cache.fin, v = {};
@@ -97,11 +119,16 @@
     v.heat = mw(st.it); v.overhead = mw(st.it * (A.pue - 1));
     // baza: tot ce se stie despre loc vine din model
     v.baseHa = trim(num(BZ.areaHa, 1)); v.baseLen = num(BZ.lenM); v.baseWid = num(BZ.widM); v.baseBuildings = num(BZ.buildings); v.baseRoofM2 = num(BZ.roofM2);
+    // hala noua, terenul marcat si platforma; halele libere raman libere
     v.hallL = num(BZ.hallL); v.hallW = num(BZ.hallW); v.hallM2 = num(BZ.hallM2);
-    v.needM2 = num(Math.round(ph.buildingM2 / 10) * 10) + '–' + num(HALL_MIN_M2); v.hallMinM2 = num(HALL_MIN_M2); v.itSmall = trim(num(IT_IF_SMALL, 2)) + ' MW';
+    v.plotHa = trim(num(BZ.plotHa, 2)); v.plotL = num(BZ.plotL); v.plotW = num(BZ.plotW); v.platL = num(BZ.platL); v.platW = num(BZ.platW); v.railM = num(BZ.railM);
+    v.hall1M2 = num(BZ.hall1M2); v.hall2M2 = num(BZ.hall2M2);
+    v.needM2 = num(Math.round(ph.buildingM2 / 10) * 10) + '–' + num(HALL_REF_M2);
     v.yardAHa = trim(num(BZ.yardAHa, 1)); v.yardBHa = trim(num(BZ.yardBHa, 1)); v.freeHa = trim(num(BZ.yardAHa + BZ.yardBHa, 1));
-    v.gridReq = mw(BZ.gridReqMW); v.line110m = num(BZ.line110m); v.st1 = BZ.st1; v.st1km = trim(num(BZ.st1km, 1)); v.st2 = BZ.st2; v.st2km = trim(num(BZ.st2km, 1));
-    v.outPanels = 'Panourile obișnuite se opresc singure când cade rețeaua, din motive de siguranță.' + (st.bess > 0 ? ' Bateriile mari din curte pot ajuta la o pană doar dacă invertorul lor este făcut să lucreze și fără rețea. Este o opțiune care se cere din proiectare.' : '');
+    v.gridReq = mw(BZ.gridReqMW); v.peak = mw(ph.peak); v.line110m = num(BZ.line110m); v.st1 = BZ.st1; v.st1km = trim(num(BZ.st1km, 1)); v.st2 = BZ.st2; v.st2km = trim(num(BZ.st2km, 1));
+    // cele trei surse de curent: cifrele vin din model
+    v.genMW = mw(A.genMW); v.upsMin = num(A.upsMinutes); v.gas = num(A.gasM3h[0]) + '–' + num(A.gasM3h[1]) + ' m³';
+    v.outPanels = 'Panourile obișnuite se opresc singure când cade rețeaua, din motive de siguranță.' + (st.bess > 0 ? ' Bateriile mari de pe platformă pot ajuta la o pană doar dacă invertorul lor este făcut să lucreze și fără rețea. Este o opțiune care se cere din proiectare.' : '');
     // soarele
     var yieldYear = 0; M.YIELD.forEach(function (k) { yieldYear += k; });
     v.pvPlan = mwp(S0.pv); v.pvMax = mwp(BZ.pvMaxMWp); v.roofPerMWp = num(BZ.roofM2PerMWp); v.roofM2 = num(Math.round(ph.roofM2 / 100) * 100);
@@ -122,21 +149,26 @@
     v.monthName = M.MONTHS[st.month]; v.wxName = M.WEATHER[st.wx].label.toLowerCase();
     // banii
     v.capexTotal = mil(f.capex.total); v.capexGpu = mil(f.capex.gpu);
-    v.calTotal = CAL_TOTAL;
+    v.calTotal = CAL_TOTAL; v.calEnd = CAL_END;
     var pr = prudent(); v.prudentLine = prudentLine(pr);
     v.prudentShort = pr.t0.breakeven ? 'la prețuri prudente, banii se întorc abia în anul ' + pr.t0.breakeven + '.' : 'la prețuri prudente, investiția nu își scoate banii în 10 ani.';
-    // cat scuteste faptul ca hala si terenul sunt ale firmei: diferenta fata de planul dinainte, minus ce vine din panouri mai putine si din lipsa bateriilor
-    var f0 = M.finance(S0.it, S0.pv, S0.bess, A, SELL, scenYear('mediu')), gap = BK.dolj.capex - f0.capex.total;
-    var gapPv = (OLD_PLAN.pv - S0.pv) * A.capexPvPerMWp + (OLD_PLAN.bess - S0.bess) * A.capexBessPerMWh, own = gap - gapPv;
-    v.saveLine = 'Faptul că hala și terenul sunt ale firmei scutește doar circa <b>' + mil(Math.round(own * 10) / 10) + '</b> din circa ' + mil(Math.round(BK.dolj.capex)) + ', cât costa același centru pe un teren nou. Cea mai mare parte din diferența până la ' + mil(f0.capex.total) + ' vine din panouri mai puține și din lipsa bateriilor. Calculatoarele sunt ' + (Math.abs(f.capex.gpu / f.capex.total - 0.75) < 0.04 ? 'circa trei sferturi' : pct(f.capex.gpu / f.capex.total)) + ' din bani.';
-    if (f.ebitda <= 0) v.paybackLine = 'La aceste cifre, veniturile nu acoperă nici cheltuielile de funcționare.';
-    else if (f.profit <= 0) v.paybackLine = 'La aceste cifre, banii rămași nu acoperă uzura echipamentelor. Proiectul ar pierde aproximativ <b>' + mil(-f.profit) + ' pe an</b>.';
+    // hala noua cu toate instalatiile: cat costa, fata de varianta dinainte (centrul in hala existenta), si de unde vine diferenta
+    var hall = f.capex.facility, m1 = function (x) { return num(x, 1) + ' mil. €'; };
+    v.hallCost = m1(hall); v.hallBefore = mil(HC.before); v.hallDiff = mil(hall - HC.before); v.genCost = mil(HC.gen);
+    v.hallRange = num(HC.range[0]) + '–' + num(HC.range[1]) + ' mil. €'; v.genRange = trim(num(HC.genRange[0], 1)) + '–' + trim(num(HC.genRange[1], 1)) + ' mil. €';
+    v.trafoExtra = mil(HC.trafoExtra); v.gen2Extra = mil(HC.gen2Extra); v.extraMonths = HC.extraMonths;
+    v.saveLine = 'Hala nouă cu toate instalațiile, adică tot în afară de servere și panouri, este estimată la circa <b>' + m1(hall) + '</b>: ' + mil(A.capexFacilityFixed) + ' pentru studii, proiectare și avize, plus ' + mil(A.capexFacilityPerMW) + ' pentru fiecare MW. În varianta dinainte, cu centrul în hala existentă, erau ' + mil(HC.before) + '. Diferența este de circa ' + mil(hall - HC.before) + '. Apar clădirea nouă cu platforma ei și generatorul pe gaz, care costă circa ' + mil(HC.gen) + '. Dispar cheltuielile din varianta dinainte pentru amenajarea halei existente și pentru generatoarele de rezervă prevăzute atunci. De aceea diferența este mai mică decât suma lucrurilor noi. Calculatoarele sunt ' + (Math.abs(f.capex.gpu / f.capex.total - 0.75) < 0.04 ? 'circa trei sferturi' : pct(f.capex.gpu / f.capex.total)) + ' din bani.';
+    v.doljLine = 'Pentru comparație: planul mai vechi, pe un teren nou în Dolj, ajungea la circa ' + mil(Math.round(BK.dolj.capex)) + ', cu ' + mwp(OLD_PLAN.pv) + ' de panouri și ' + OLD_PLAN.bess + ' MWh de baterii. Planul de acum are ' + mwp(S0.pv) + ' și nu are baterii mari.';
+    var pl = plShown(f);       // aceleasi cifre ca in tabelul „Un an de funcționare”
+    if (pl.ebitda <= 0) v.paybackLine = 'La aceste cifre, veniturile nu acoperă nici cheltuielile de funcționare.';
+    else if (pl.profit < 0) v.paybackLine = 'La aceste cifre, banii rămași nu acoperă uzura echipamentelor. Proiectul ar pierde aproximativ <b>' + mil(-pl.profit) + ' pe an</b>.';
+    else if (pl.profit === 0) v.paybackLine = 'La aceste cifre, banii rămași acoperă doar uzura echipamentelor. Profitul unui an obișnuit este zero.';
     else v.paybackLine = 'La aceste cifre, un an obișnuit rămâne pe plus și după ce punem deoparte bani pentru înlocuirea echipamentelor. ' + (cache.ten.breakeven ? 'Capitolul „Zece ani” arată când se întorc banii, cu tot cu credit.' : '<b>Asta nu înseamnă că banii se întorc.</b> Cu clienți care vin treptat, rate la credit și GPU-uri noi în anul 6, capitolul „Zece ani” arată că la aceste prețuri banii nu se întorc în 10 ani.');
     var gear = st.bess > 0 ? 'Panourile și bateriile' : 'Panourile';
     if (st.pv > 0) v.solarLine = gear + ' aduc aproximativ <b>' + mil(f.solarSaving) + ' pe an</b>: curent pe care nu îl mai cumpărăm, minus întreținerea lor. Fără ele, curentul ar costa ' + mil(f.energyNoSolar) + ' pe an. Investiția în ele (' + mil(f.capex.pv + f.capex.bess) + ') se plătește singură în circa <b>' + years(f.solarPayback) + '</b>.';
     else v.solarLine = 'Fără panouri, tot curentul vine din rețea și costă aproximativ <b>' + mil(f.energyNoSolar) + ' pe an</b>.';
     // cat costa o unitate vanduta
-    var u = cache.unit, left = u.price - u.total;
+    var u = unitShown(cache.unit), left = u.left;
     v.unitLine = 'O oră de GPU vândută ne costă aproximativ <b>' + eur(u.total) + '</b> și se vinde cu <b>' + eur(u.price) + '</b>. ' +
       (left >= 0 ? 'Rămân ' + eur(left) + ' la fiecare oră de GPU.' : 'Pierdem ' + eur(-left) + ' la fiecare oră de GPU.');
     // zece ani
@@ -158,17 +190,21 @@
     // calculul pentru banca: cifre fixe din model
     var b0 = bankRow(0), bg = bankRow(st.fund);
     v.dscrTarget = dscr(BK.dscrTarget); v.dscr0 = b0 ? dscr(b0.dscr) : ''; v.bankNeed = mil(BK.need);
+    v.bankCapex = mil(BK.capex); v.bankCont = mil(BK.contingency); v.bankWc = mil(BK.workingCapital); v.bankIdc = mil(BK.interestBuild);
+    v.bankSplit = b0 ? 'Din acești bani, ' + pct(BK.equityShare) + ' sunt bani proprii, adică circa <b>' + m1(b0.equity) + '</b>. Restul de circa <b>' + m1(b0.loan) + '</b> este credit: ' + num(BK.loanGpu, 1) + ' pentru echipamente și ' + num(BK.loanInfra, 1) + ' pentru hală și instalații.' : '';
     v.firmGpu = num(BK.firmContractsGpu); v.firmShare = pct(BK.firmContractsShare);
     v.refreshYear = BK.refreshYear; v.refreshCost = mil(BK.refreshCost); v.refreshCash = mil(BK.refreshFromCash);
     v.bankLine = bg ? 'În calculul mai aspru făcut pentru bancă, ' + (st.fund === 0 ? 'fără grant' : 'cu același grant') + ': bani proprii ' + num(bg.equity, 2) + ' mil. €, credit ' + num(bg.loan, 2) + ' mil. €, iar acoperirea ratelor (DSCR) este <b>' + dscr(bg.dscr) + '</b>, ' + (bg.dscr >= BK.dscrTarget ? 'peste' : 'sub') + ' pragul de ' + dscr(BK.dscrTarget) + ' cerut de bănci.' : 'Calculul pentru bancă este făcut doar pentru treptele de grant de mai sus.';
-    var lv4 = BK.levers[2], b6 = bankRow(6);
-    v.leverLine = '<b>Grantul nu este pârghia principală.</b> Un an în plus de contracte ferme, cu creditul pentru echipamente întins tot pe patru ani, aduce mai mult decât un grant de ' + mil(b6 ? b6.grant : 6) + (lv4 && b6 ? ': ' + dscr(lv4.dscr) + ' față de ' + dscr(b6.dscr) : '') + '.';
+    // grantul care ar duce singur acoperirea exact la prag (BK.grantForTarget), fata de un an in plus de contracte (BK.levers[2])
+    v.leverRound = BK.equityRounded ? pct(BK.equityRounded.share) : ''; v.leverRoundEq = BK.equityRounded ? m1(BK.equityRounded.equity) : '';
+    var lv4 = BK.levers[2];
+    v.leverLine = '<b>Grantul nu este pârghia principală.</b> Un an în plus de contracte ferme, cu creditul pentru echipamente întins tot pe patru ani, aduce mai mult decât un grant de ' + mil(Math.round(BK.grantForTarget * 10) / 10) + (lv4 ? ': ' + dscr(lv4.dscr) + ' față de ' + dscr(BK.dscrTarget) : '') + '.';
     v.noContractLine = 'Fără contracte ferme, acoperirea este ' + dscr(BK.sens[0].dscr) + '. Deci <b>proiectul nu poate fi finanțat fără contracte ferme</b>.';
     // fonduri
     v.fundPlan = num(FU.plan); v.fundOpt = trim(num(FU.optimistic[0], 1)) + '–' + trim(num(FU.optimistic[1], 1)); v.fundCap = trim(num(FU.grantMax, 1));
     return v;
   }
-  var HTML_KEYS = { prudentLine: 1, paybackLine: 1, solarLine: 1, unitLine: 1, tenLine: 1, tenNote: 1, fundLine: 1, bessLine: 1, yearLine: 1, saveLine: 1, bankLine: 1, leverLine: 1, noContractLine: 1 };
+  var HTML_KEYS = { prudentLine: 1, paybackLine: 1, solarLine: 1, unitLine: 1, tenLine: 1, tenNote: 1, fundLine: 1, bessLine: 1, yearLine: 1, saveLine: 1, bankLine: 1, bankSplit: 1, leverLine: 1, noContractLine: 1 };
   function fill() {
     var v = values();
     [].forEach.call(document.querySelectorAll('[data-v]'), function (el) {
@@ -291,24 +327,32 @@
   }
   function drawMoney() {
     var f = cache.fin, c = f.capex, rows = [
-      ['Calculatoare: servere GPU, rețea, stocare', c.gpu], ['Reamenajarea halei, instalații electrice, răcire, generatoare', c.facility],
+      ['Calculatoare: servere GPU, rețea, stocare', c.gpu], ['Hala nouă cu platforma ei, instalații electrice, răcire, generator pe gaz', c.facility],
       ['Panouri pe acoperișuri', c.pv], ['Baterii', c.bess]
     ].filter(function (r) { return r[1] > 0.0005; });
-    $('c-capex').innerHTML = barsHtml(rows, mil) + '<div class="bar"><span>Teren și hală: sunt ale firmei</span><span>0</span><i></i></div>';
+    $('c-capex').innerHTML = barsHtml(rows, mil) + '<div class="bar"><span>Teren: este al firmei</span><span>0</span><i></i></div>';
     function tr(name, v, cls, sign) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + name + '</td><td' + (sign ? ' class="' + (v < 0 ? 'neg' : 'pos') + '"' : '') + '>' + num(v, 2) + '</td></tr>'; }
     var h = '<thead><tr><th>Într-un an</th><th>mil. €</th></tr></thead><tbody>';
-    h += tr('Venituri din închirierea GPU-urilor', f.rev.main);
-    h += tr('Curent din rețea, după ce scădem soarele', -f.opex.energy);
-    h += tr('Oameni', -f.opex.staff) + tr('Mentenanță', -f.opex.maint);
-    h += tr('Licențe, asigurări, vânzări, internet', -f.opex.other);
-    h += tr('Rămâne înainte de uzură', f.ebitda, 'sum') + tr('Uzura echipamentelor', -f.dep);
-    h += tr('Profit estimat pe an', f.profit, 'total', true);
+    var pl = plShown(f);       // randurile rotunjite; subtotalul si profitul se aduna din ele
+    h += tr('Venituri din închirierea GPU-urilor', pl.rev);
+    h += tr('Curent din rețea, după ce scădem soarele', -pl.energy);
+    h += tr('Oameni', -pl.staff) + tr('Mentenanță', -pl.maint);
+    h += tr('Licențe, asigurări, vânzări, internet', -pl.other);
+    h += tr('Rămâne înainte de uzură', pl.ebitda, 'sum') + tr('Uzura echipamentelor', -pl.dep);
+    h += tr('Profit estimat pe an', pl.profit, 'total', true);
     $('t-pl').innerHTML = h + '</tbody>';
     $('s-price').value = A.gpuHourPrice; $('s-occ').value = A.occupancy * 100;
     $('o-price').textContent = trim(num(A.gpuHourPrice, 2)) + ' € pe oră'; $('o-occ').textContent = pct(A.occupancy);
-    // modelul numeste randul al doilea „uzura cladirii, panourilor si bateriilor”; aici nu este cladire noua, iar bateriile lipsesc de obicei
-    var parts = cache.unit.parts.map(function (p) { return /^Uzura (cl|halei)/.test(p[0]) ? [st.bess > 0 ? 'Uzura instalațiilor din hală, a panourilor și a bateriilor' : 'Uzura instalațiilor din hală și a panourilor', p[1]] : p; });
+    // randul al doilea din model este uzura halei, a instalatiilor si a panourilor; bateriile lipsesc de obicei si apar in nume doar daca sunt alese
+    var parts = unitShown(cache.unit).parts.map(function (p) { return /^Uzura (cl|halei)/.test(p[0]) ? [st.bess > 0 ? 'Uzura halei, a instalațiilor, a panourilor și a bateriilor' : 'Uzura halei, a instalațiilor și a panourilor', p[1]] : p; });
     $('c-unit').innerHTML = barsHtml(parts, eur);
+  }
+  // hala noua pe linii: lista vine din model, aici doar se deseneaza (cifre fixe, la 1 MW)
+  function drawHall() {
+    var host = $('t-hall'); if (!host || !HC) return;
+    var sum = 0, h = '<thead><tr><th>Linie</th><th>mil. €</th></tr></thead><tbody>';
+    HC.lines.forEach(function (l) { sum += l[1]; h += '<tr><td>' + esc(l[0]) + '</td><td>' + num(l[1], 2) + '</td></tr>'; });
+    host.innerHTML = h + '<tr class="sum"><td>Total hală și instalații</td><td>' + num(sum, 2) + '</td></tr></tbody>';
   }
 
   /* ---------- zece ani ---------- */
@@ -404,9 +448,16 @@
     });
     $('t-bank').innerHTML = h + '</tbody>';
     h = '<thead><tr><th>Ce se schimbă</th><th>Bani proprii</th><th>Credit</th><th>DSCR</th></tr></thead><tbody>';
-    BK.levers.forEach(function (l) { h += '<tr><td>' + esc(l.name) + '</td><td>' + num(l.equity, 2) + '</td><td>' + num(l.loan, 2) + '</td><td><b>' + esc(String(l.dscr).replace(/ · /g, ', ')) + '</b></td></tr>'; });
+    function cell(x) { return typeof x === 'number' ? num(x, 2) : esc(x); }       // un rand poate avea un interval scris in cuvinte
+    BK.levers.forEach(function (l) { h += '<tr><td>' + esc(l.name) + '</td><td>' + cell(l.equity) + '</td><td>' + cell(l.loan) + '</td><td><b>' + esc(String(l.dscr)) + '</b></td></tr>'; });
     $('t-levers').innerHTML = h + '</tbody>';
     $('l-sens').innerHTML = BK.sens.map(function (s) { return '<li>' + esc(s.name) + ': acoperirea este <b>' + dscr(s.dscr) + '</b>, ' + (s.dscr >= BK.dscrTarget ? 'peste prag' : 'sub prag') + '.</li>'; }).join('');
+    // riscurile halei noi: cat ar fi de finantat si acoperirea ratelor, cu contracte pe 3 si pe 4 ani
+    var hr = $('l-hall');
+    if (hr) hr.innerHTML = (BK.hallRisks || []).map(function (r) {
+      function side(x) { return '<b>' + dscr(x) + '</b>, ' + (x >= BK.dscrTarget ? 'peste prag' : 'sub prag'); }
+      return '<li>' + esc(r.name) + (r.key === 'hall13' ? '' : ' (plus ' + mil(r.extra) + ')') + ': de finanțat ar fi circa ' + num(r.need, 1) + ' mil. €. Acoperirea este ' + side(r.dscr3) + ', cu contracte pe 3 ani și ' + side(r.dscr4) + ', cu contracte pe 4 ani.</li>';
+    }).join('');
   }
 
   /* ---------- locul: ce incape in baza ---------- */
@@ -414,8 +465,8 @@
     var pil = M.SCEN.pilot, need = function (it) { return M.physical(it, 0, 0, A).buildingM2; };
     var h = '<thead><tr><th>Mărime</th><th>Loc necesar</th><th>Unde ar sta</th></tr></thead><tbody>';
     h += '<tr><td><b>' + pil.name + '</b>, ' + mw(pil.it) + '</td><td>circa ' + num(Math.round(need(pil.it) / 10) * 10) + ' m²</td><td>Încape ușor în ' + pil.hall + ' (' + num(pil.hallM2) + ' m²).</td></tr>';
-    h += '<tr class="on"><td><b>' + S0.name + '</b>, ' + mw(S0.it) + '</td><td>' + num(Math.round(need(S0.it) / 10) * 10) + '–' + num(HALL_MIN_M2) + ' m²</td><td><b>La limită</b> în ' + S0.hall + ' (' + num(S0.hallM2) + ' m²).</td></tr>';
-    h += '<tr><td><b>Mare</b>, 5 MW</td><td>' + num(BZ.mareNeedM2[0]) + '–' + num(BZ.mareNeedM2[1]) + ' m²</td><td><b>Nu încape.</b> Toată hala lungă are circa ' + num(BZ.longHallM2) + ' m².</td></tr>';
+    h += '<tr class="on"><td><b>' + S0.name + '</b>, ' + mw(S0.it) + '</td><td>' + num(Math.round(need(S0.it) / 10) * 10) + '–' + num(HALL_REF_M2) + ' m²</td><td>În <b>' + S0.hall + '</b>, de circa ' + num(S0.hallM2) + ' m², făcută pe măsura lui.</td></tr>';
+    h += '<tr><td><b>Mare</b>, 5 MW</td><td>' + num(BZ.mareNeedM2[0]) + '–' + num(BZ.mareNeedM2[1]) + ' m²</td><td><b>Nu încape.</b> Hala singură ar lua cea mai mare parte din terenul liber de ' + trim(num(BZ.plotHa, 2)) + ' hectare, iar toată hala lungă are circa ' + num(BZ.longHallM2) + ' m².</td></tr>';
     $('t-fit').innerHTML = h + '</tbody>';
   }
 
@@ -433,10 +484,17 @@
   /* ---------- de ce marimea Medie: Pilot si Mediu calculate, Mare in cuvinte ---------- */
   function drawCompare() {
     var cols = ['pilot', 'mediu'].map(function (k) {
-      var s = M.SCEN[k], y = scenYear(k), c = { s: s, y: y, ph: M.physical(s.it, s.pv, s.bess, A), cl: M.finance(s.it, s.pv, s.bess, A, SELL, y) };
-      c.back = CASES.slice(0, 2).map(function (cs) { return withPO(cs.p, cs.o, function () { return tenOf(s.it, s.pv, s.bess, y, 0); }); });
-      return c;
+      var s = M.SCEN[k], y = scenYear(k);
+      return withScen(s, function () {       // Pilot: hala existenta, la costul pe MW din varianta dinainte
+        var c = { s: s, y: y, ph: M.physical(s.it, s.pv, s.bess, A), cl: M.finance(s.it, s.pv, s.bess, A, SELL, y) };
+        c.pl = plShown(c.cl);       // acelasi profit ca in tabelul „Un an de funcționare”
+        c.back = CASES.slice(0, 2).map(function (cs) { return withPO(cs.p, cs.o, function () { return tenOf(s.it, s.pv, s.bess, y, 0); }); });
+        return c;
+      });
     });
+    // de ce nu incape marimea Mare: hala ei ar lua cea mai mare parte din terenul liber, iar ce ramane este mai putin decat platforma centrului de 1 MW
+    var plotM2 = BZ.plotL * BZ.plotW, noPlat = plotM2 - BZ.mareNeedM2[0] < BZ.platL * BZ.platW;
+    var mareWhy = 'hala singură ar lua cea mai mare parte din terenul liber de ' + trim(num(BZ.plotHa, 2)) + ' ha' + (noPlat ? ' și nu ar mai rămâne loc pentru platforma cu instalații' : '');
     function sg(v) { return '<span style="color:var(--' + (v < 0 ? 'bad' : 'good') + ')">' + num(v, 2) + '</span>'; }
     var rest = 0, h = '<thead><tr><th></th>' + cols.map(function (c) { return '<th' + (c.s.key === 'mediu' ? ' class="on"' : '') + '>' + c.s.name + '</th>'; }).join('') + '<th>Mare</th></tr></thead><tbody>';
     function row(name, fn, mare, cls, wrap) {       // mare: textul din coloana a treia; null = randul intra in casuta „nu se calculeaza”
@@ -445,14 +503,14 @@
     }
     row('Puterea calculatoarelor', function (c) { return mw(c.s.it); }, '5 MW');
     row('Loc necesar în hală', function (c) { return num(Math.round(c.ph.buildingM2 / 10) * 10) + ' m²'; }, num(BZ.mareNeedM2[0]) + '–' + num(BZ.mareNeedM2[1]) + ' m²');
-    row('Unde ar sta', function (c) { return c.s.hall + '<small>' + num(c.s.hallM2) + ' m²</small>'; }, '<b>nu încape</b><small>hala lungă: ' + num(BZ.longHallM2) + ' m²</small>', '', true);
+    row('Unde ar sta', function (c) { return c.s.hall + '<small>' + num(c.s.hallM2) + ' m²</small>'; }, '<b>nu încape</b><small>' + mareWhy + '</small>', '', true);
     row('GPU-uri', function (c) { return num(c.ph.gpus); });
     row('Panouri pe acoperișuri', function (c) { return mwp(c.s.pv); });
     row('Curent din soare', function (c) { return pct(c.y.coverage); });
     row('<b>Investiție</b><small>milioane de euro</small>', function (c) { return '<b>' + num(c.cl.capex.total, 2) + '</b>'; }, null, 'sum');
     row('din care calculatoarele', function (c) { return num(c.cl.capex.gpu, 2); });
-    row('venituri pe an', function (c) { return num(c.cl.rev.total, 2); });
-    row('profit pe an', function (c) { return sg(c.cl.profit); });
+    row('venituri pe an', function (c) { return num(c.pl.rev, 2); });
+    row('profit pe an', function (c) { return sg(c.pl.profit); });
     row('<b>Banii se întorc în 10 ani</b><small>fără grant, ' + CASES[0].name.toLowerCase() + '</small>', function (c) { return backCell(c.back[0]); }, null, 'sum');
     row('<small>fără grant, ' + CASES[1].name.toLowerCase() + '</small>', function (c) { return backCell(c.back[1]); });
     $('t-cmp').innerHTML = h.replace('@@RS@@', rest) + '</tbody>';
@@ -462,25 +520,28 @@
     var yieldYear = 0; M.YIELD.forEach(function (k) { yieldYear += k; });
     var L = [
       'Consum total = puterea calculatoarelor × ' + trim(num(A.pue, 2)) + ' (PUE), la o încărcare medie de ' + pct(A.loadFactor) + '.',
-      num(A.gpuPerMW) + ' GPU-uri de generație nouă la 1 MW; ' + A.kwPerRack + ' kW pe rack.',
-      'Reamenajarea halei și instalațiile (electrice, răcire, UPS, generatoare): ' + mil(A.capexFacilityFixed) + ' fix, plus ' + mil(A.capexFacilityPerMW) + ' pentru fiecare MW. Este cu 15% sub o clădire nouă, pentru că hala există.',
-      'Teren și hală: 0. Sunt ale firmei și nu se cumpără nimic.',
+      num(A.gpuPerMW) + ' de GPU-uri de generație nouă la 1 MW; ' + A.kwPerRack + ' kW pe rack.',
+      'Hala nouă și instalațiile (clădire, platformă, legătura la transformatoarele existente, generator pe gaz, electrice, UPS, răcire): ' + mil(A.capexFacilityFixed) + ' fix, plus ' + mil(A.capexFacilityPerMW) + ' pentru fiecare MW. Este o estimare din repere publice și din prețuri unitare, fără oferte. Interval realist: ' + num(HC.range[0]) + '–' + num(HC.range[1]) + ' mil. €.' +
+        (M.SCEN.pilot.a && M.SCEN.pilot.a.capexFacilityPerMW ? ' Mărimea Pilot, arătată doar pentru comparație, ar intra într-o hală existentă. De aceea este socotită la costul din varianta dinainte, fără clădire nouă: ' + mil(A.capexFacilityFixed) + ' fix, plus ' + mil(M.SCEN.pilot.a.capexFacilityPerMW) + ' pentru fiecare MW.' : ''),
+      'Curentul: două alimentări din rețea, prin cele două transformatoare pe care baza le are deja, și un generator pe gaz natural de circa ' + mw(A.genMW) + ', doar de rezervă. Fără transformatoare noi în cifra de bază. UPS-uri cu baterii pentru circa ' + A.upsMinutes + ' minute.',
+      'Teren: 0. Este al firmei și nu se cumpără nimic.',
       'Calculatoare (servere GPU, rețea, stocare): ' + mil(A.capexGpuPerMW) + ' pentru fiecare MW.',
       'Panouri: ' + mil(A.capexPvPerMWp) + ' pe MWp, circa ' + num(BZ.roofM2PerMWp) + ' m² de acoperiș bun pentru 1 MWp, cel mult ' + mwp(BZ.pvMaxMWp) + ' în toată baza.',
       'Producția panourilor: circa ' + num(Math.round(yieldYear / 10) * 10) + ' kWh pe an din fiecare kW. Este cu 10% sub zona Craiovei, pentru că la Râmnicu Vâlcea este ceva mai puțin soare, iar panourile stau culcate pe acoperișuri, jumătate pe panta dinspre nord.',
       'Baterii: planul nu are baterii mari. Dacă se pun, costă ' + mil(A.capexBessPerMWh) + ' pe MWh, se descarcă complet în ' + A.bessHours + ' ore și au un randament de ' + pct(A.bessEff) + '.',
-      'Curent din rețea: ' + A.gridPrice + ' € pe MWh cu tarife și taxe, fără TVA. Energia singură era ofertată la 620–700 lei pe MWh în august 2026.',
+      'Curent din rețea: ' + A.gridPrice + ' € pe MWh cu tarife și taxe, fără TVA. Energia singură era ofertată la 620–700 de lei pe MWh în august 2026.',
       'Dacă apare surplus la prânz, se vinde cu ' + A.exportPrice + ' € pe MWh.',
       'Vindem doar ore de GPU, pe calculatoarele noastre. ' + CASES.map(function (c) { return c.name + ': ' + trim(num(c.p, 1)) + ' € pe GPU pe oră și ' + pct(c.o) + ' ocupare'; }).join('. ') + '.',
       'Vremea: jumătate din zile senine, o treime cu nori, restul închise, cu producția lunară păstrată.',
-      'Durată de folosire: GPU-uri ' + A.gpuLifeYears + ' ani, instalațiile din hală ' + A.facilityLifeYears + ', panouri ' + A.pvLifeYears + ', baterii ' + A.bessLifeYears + '.',
-      'Oameni: ' + teamTotal() + ' angajați. Mentenanță: 2,5% pe an din valoarea instalațiilor și 1,5% din panouri și baterii.',
+      'Durată de folosire: GPU-uri ' + A.gpuLifeYears + ' ani, hala și instalațiile ' + A.facilityLifeYears + ', panouri ' + A.pvLifeYears + ', baterii ' + A.bessLifeYears + '.',
+      'Oameni: ' + teamTotal() + ' angajați. Mentenanță: 2,5% pe an din valoarea halei și a instalațiilor și 1,5% din panouri și baterii. Impozitul pe clădirea nouă, circa 20–30 de mii de euro pe an, este socotit în această linie.',
+      'Calendar: pornire în ianuarie ' + CAL_YEAR0 + ', punere în funcțiune după ' + CAL_TOTAL + ' de luni, în ' + CAL_END + '.',
       'Zece ani: anul 1 la 50% din clienții țintă, anul 2 la 80%. Chiria unui GPU scade cu 8% pe an de vechime. GPU-uri noi în anul 6, la 80% din prețul primelor.',
       'Credit obișnuit: plătit în ' + A.loanYears + ' ani, în rate egale. Dobânda și partea de credit se aleg în capitolul „Zece ani”.',
       'Grant: planul se sprijină pe ' + num(FU.plan) + '. Treptele arătate (' + FU.steps.filter(function (g) { return g > 0; }).join(', ') + ' milioane de euro) sunt scenarii. Apelul deschis dă între ' + trim(num(FU.grantMin, 1)) + ' și ' + trim(num(FU.grantMax, 1)) + ' milioane de euro și cel mult ' + pct(FU.intensity) + ' din cheltuieli la o firmă mijlocie.',
-      'Calculul pentru bancă: contracte ferme pe 3 ani pentru ' + pct(BK.firmContractsShare) + ' din capacitate, credit pentru echipamente pe 3 ani, credit pentru instalații pe 10 ani cu un an în care se plătește doar dobânda, dobândă 7%, bani proprii 35% din ce rămâne după grant.',
+      'Calculul pentru bancă: contracte ferme pe 3 ani pentru ' + pct(BK.firmContractsShare) + ' din capacitate, credit pentru echipamente pe 3 ani, credit pentru hală și instalații pe 10 ani cu un an în care se plătește doar dobânda, dobândă 7%, bani proprii 35% din ce rămâne după grant.',
       'Baza: măsurători din imagini din satelit, cu eroare de circa 15%, și din harta rețelei electrice. Nimic nu este verificat la fața locului.',
-      'După 10 ani am socotit că rămân jumătate din valoarea instalațiilor, 60% din panouri și 30% din baterii.',
+      'După 10 ani am socotit că rămân jumătate din valoarea halei și a instalațiilor, 60% din panouri și 30% din baterii.',
       'O locuință consumă ' + trim(num(A.householdMWh, 1)) + ' MWh pe an.',
       'Nu sunt incluse: impozit pe profit, TVA, inflație.'
     ];
@@ -488,21 +549,38 @@
   }
 
   /* ---------- calendar si constructie pe etape ---------- */
-  // ph = etapa din macheta: 0 platforma, 1 racord, 2 hala, 3 instalatii, 4 calculatoare, 5 panouri, 6 baterii, 7 pornire
+  // Calendarul halei noi: 34 de luni de la start (luna 0 = ianuarie 2027), punere in functiune in trimestrul 4 din 2029.
+  // ph = etapa din macheta: 0 platforma si placa de fundatie a halei, 1 legatura electrica la transformatoarele existente si racordul de gaz,
+  // 2 hala (structura, pereti, acoperis, interior), 3 instalatii (racire, generator pe gaz, tablouri, UPS), 4 calculatoare, 5 panouri, 6 baterii, 7 pornire.
+  // ms = jalon (un moment, nu o durata): se deseneaza ca romb.
   var PH = [
-    { n: 'Teste de loc: coroziune, vibrații, măsurarea halei', a: 0, b: 3 }, { n: 'Studiu și discuții cu clienți', a: 0, b: 5 },
-    { n: 'Aviz de racordare și autorizații', a: 2, b: 13 }, { n: 'Finanțare: bancă și fonduri europene', a: 3, b: 13 },
-    { n: 'Proiectare și comenzi de echipamente', a: 7, b: 14 }, { n: 'Platforma din curte', a: 13, b: 15, ph: 0 },
-    { n: 'Reamenajarea halei', a: 13, b: 18, ph: 2 }, { n: 'Racord la 20 kV și post de transformare', a: 14, b: 19, ph: 1 },
-    { n: 'Panouri pe acoperișuri', a: 16, b: 20, ph: 5 }, { n: 'Răcire, generatoare, tablouri', a: 17, b: 21, ph: 3 },
-    { n: 'Baterii', a: 19, b: 21, ph: 6, bess: true }, { n: 'Calculatoare', a: 20, b: 22.5, ph: 4 }, { n: 'Probe și primul client', a: 22, b: 23, ph: 7 }
+    { n: 'Teste de loc, studiu geotehnic, ridicare topografică', a: 0, b: 3 },
+    { n: 'Discuții cu clienți și scrisori de intenție', a: 0, b: 9 },
+    { n: 'Certificat de urbanism și verificarea față de platforma chimică', a: 1, b: 4 },
+    { n: 'Spor de putere și alimentare cu gaz: cereri și avize', a: 1, b: 12 },
+    { n: 'Studiu de fezabilitate, proiect și avize', a: 3, b: 9 },
+    { n: 'Autorizație de construire', a: 8, b: 11 },
+    { n: 'Contracte ferme cu clienții și finanțarea', a: 8, b: 18 },
+    { n: 'Decizia de finanțare', a: 18, b: 18, ms: true },
+    { n: 'Achiziții, proiect de execuție, comenzi cu termen lung', a: 18, b: 21 },
+    { n: 'Platformă și fundații', a: 19, b: 21, ph: 0 },
+    { n: 'Construcția halei', a: 20, b: 28, ph: 2 },
+    { n: 'Legătura electrică și racordul de gaz', a: 22, b: 29, ph: 1 },
+    { n: 'Panouri pe acoperișuri', a: 27, b: 31, ph: 5 },
+    { n: 'Răcire, generator pe gaz, tablouri, UPS', a: 27, b: 32, ph: 3 },
+    { n: 'Baterii', a: 29, b: 31, ph: 6, bess: true },
+    { n: 'Servere GPU: comandă, livrare, montaj', a: 30, b: 33, ph: 4 },
+    { n: 'Probe, recepție și primul client', a: 33, b: 34, ph: 7 },
+    { n: 'Punerea în funcțiune', a: 34, b: 34, ms: true }
   ];
   function calT() { return CAL_TOTAL; }
   function phases() { return PH.filter(function (p) { return !p.bess || st.bess > 0; }); }
   function drawGantt() {
     var T = calT(), P = phases(), h = '';
     P.forEach(function (p, i) {
-      h += '<div class="grow" data-i="' + i + '"><span>' + p.n + '</span><div class="gtrack"><i class="gbar' + (p.ph !== undefined ? ' b' : '') + '" style="left:' + (p.a / T * 100).toFixed(2) + '%;width:' + ((p.b - p.a) / T * 100).toFixed(2) + '%"></i></div></div>';
+      h += '<div class="grow' + (p.ms ? ' gms' : '') + '" data-i="' + i + '"><span>' + p.n + '</span><div class="gtrack">' +
+        (p.ms ? '<i class="gbar ms' + (p.a >= T ? ' end' : '') + '" style="left:' + (p.a / T * 100).toFixed(2) + '%"></i>'
+          : '<i class="gbar' + (p.ph !== undefined ? ' b' : '') + '" style="left:' + (p.a / T * 100).toFixed(2) + '%;width:' + ((p.b - p.a) / T * 100).toFixed(2) + '%"></i>') + '</div></div>';
     });
     var ax = ''; for (var m = 0; m <= T; m += 6) ax += '<b style="left:' + (m / T * 100).toFixed(2) + '%">' + (m === 0 ? 'start' : 'luna ' + m) + '</b>';
     $('c-gantt').innerHTML = h + '<div class="grow gaxis"><span></span><div class="gtrack">' + ax + '</div></div>';
@@ -513,15 +591,14 @@
     var T = calT(), m = st.buildM === null ? T : st.buildM, P = phases(), g = $('c-gantt');
     g.style.setProperty('--now', (m / T * 100).toFixed(2) + '%');
     [].forEach.call(g.querySelectorAll('.grow[data-i]'), function (r) { var p = P[+r.getAttribute('data-i')]; r.classList.toggle('done', m >= p.b); r.classList.toggle('live', m >= p.a && m < p.b); });
-    var live = P.filter(function (p) { return m >= p.a && m < p.b; }).map(function (p) { return p.n.toLowerCase(); });
-    $('o-build').textContent = m >= T ? 'Luna ' + T + ': centrul funcționează' : 'Luna ' + Math.floor(m) + ' din ' + T;
+    $('o-build').textContent = m >= T ? 'Luna ' + T + ': centrul funcționează' : 'Luna ' + Math.floor(m) + ' din ' + T + ', în ' + (CAL_YEAR0 + Math.floor(m / 12));       // anul din calendar dupa m luni de la start
   }
   function setBuildMonth(m) {
     var T = calT(); m = Math.max(0, Math.min(T, m)); st.buildM = m >= T ? null : m; $('s-build').value = m; markBuild();
     if (!has3d) return;
     if (st.buildM === null) { Scene3D.setBuild(null); return; }
     var arr = [0, 0, 0, 0, 0, 0, 0, 0];
-    phases().forEach(function (p) { if (p.ph !== undefined) arr[p.ph] = Math.max(0, Math.min(1, (m - p.a) / (p.b - p.a))); });
+    phases().forEach(function (p) { if (p.ph !== undefined && p.b > p.a) arr[p.ph] = Math.max(0, Math.min(1, (m - p.a) / (p.b - p.a))); });
     Scene3D.setBuild(arr);
   }
   var buildRaf = 0;
@@ -541,15 +618,19 @@
 
   /* ---------- macheta: etichete, soare, fluxuri ---------- */
   var PICK_CH = { building: chIndex('Calculatoarele'), sub: chIndex('Curentul'), gen: chIndex('Curentul'), cool: chIndex('Răcirea'), pv: chIndex('Soarele'), bess: chIndex('Bateriile și rețeaua'), fiber: chIndex('Internetul') };
-  var PICK_NAME = { building: 'Hala centrului de date', sub: 'Post de transformare', gen: 'Generatoare de rezervă', cool: 'Răcitoare', pv: 'Panouri pe acoperișuri', bess: 'Baterii', fiber: 'Fibră optică' };
+  var PICK_NAME = { building: 'Hala nouă a centrului de date', sub: 'Transformatoarele existente', gen: 'Generator pe gaz', cool: 'Răcitoare', pv: 'Panouri pe acoperișuri', bess: 'Baterii', fiber: 'Fibră optică' };
+  // ce mai spune fereastra mica de deasupra unui obiect, pe langa nume
+  var PICK_NOTE = { building: 'Construită de la zero, pe terenul bazei.', sub: 'Locul lor în machetă este provizoriu.', gen: 'Doar de rezervă, pentru penele de curent.' };
+  var HALL_LABEL = 'Hala nouă a centrului';       // eticheta de pe machetă, mai scurta decat numele intreg
   var PART_NAME = { r_gpu: 'GPU cu placă de răcire', r_cool: 'Lichid rece și cald', r_net: 'Comutator de rețea', r_srv: 'Server cu 8 GPU-uri', r_pow: 'Alimentare' };
   // etichetele locului: se vad doar in capitolul „Locul”
-  var PLACE_NAME = { p_long: 'Restul halei lungi', p_hall2: 'Hala liberă 2', p_yardA: 'Curtea A: aici stau instalațiile', p_yardB: 'Curtea B', p_rail: 'Triajul de cale ferată', p_gate: 'Poarta', p_line: 'Linie de 110 kV', p_chem: 'Spre platforma chimică' };
+  // p_hall1 este capatul dinspre calea ferata al halei lungi, unde statea centrul in varianta dinainte. Macheta veche nu are aceasta ancora: eticheta ramane atunci ascunsa.
+  var PLACE_NAME = { p_long: 'Hala lungă', p_hall1: 'Hala liberă 1: rămâne liberă', p_hall2: 'Hala liberă 2', p_yardA: 'Curtea A', p_yardB: 'Curtea B', p_rail: 'Triajul de cale ferată', p_gate: 'Poarta', p_line: 'Linie de 110 kV', p_chem: 'Spre platforma chimică' };
   var PLACE_IDS = Object.keys(PLACE_NAME), OBJ_IDS = Object.keys(PICK_NAME);
   function inPlace() { return st.ch === CH_PLACE; }
   function labelTexts() {
     return {
-      building: PICK_NAME.building + ' · ' + num(cache.ph.gpus) + ' GPU-uri', pv: PICK_NAME.pv + ' · ' + mwp(st.pv),
+      building: HALL_LABEL + ' · ' + num(cache.ph.gpus) + ' de GPU-uri', pv: PICK_NAME.pv + ' · ' + mwp(st.pv),
       sub: PICK_NAME.sub, gen: PICK_NAME.gen, cool: PICK_NAME.cool, fiber: PICK_NAME.fiber
     };
   }
@@ -652,7 +733,7 @@
     $('f-load').textContent = o.load; $('f-pv').textContent = o.pv; $('f-batt').textContent = o.batt; $('chip-batt').hidden = st.bess === 0;
     $('l-grid').textContent = o.gridLbl; $('f-grid').textContent = o.grid;
     $('chip-temp').hidden = !o.temp; $('f-temp').textContent = o.temp;
-    $('chip-gen').hidden = !so; $('f-gen').textContent = so === 2 ? 'dau ' + mw(r.load) : so === 3 ? 'se răcesc' : outStep >= 3 ? 'pornesc' : 'gata de pornire';
+    $('chip-gen').hidden = !so; $('f-gen').textContent = so === 2 ? 'dă ' + mw(r.load) : so === 3 ? 'se răcește' : outStep >= 3 ? 'pornește' : 'gata de pornire';
     var dn = $('day-now');
     if (dn) dn.innerHTML = '<b>Ora ' + clock(st.hour) + '.</b> Consum: ' + o.load + '. Panourile: ' + o.pv + '. ' + (st.bess > 0 ? 'Bateriile: ' + o.batt + '. ' : '') + (out ? 'Rețea: pană de curent.' : o.gridLbl + ': ' + o.grid + '.') + (o.temp ? ' Afară: ' + o.temp + '.' : '');
     moveCursor();
@@ -705,16 +786,22 @@
   /* ---------- pana de curent, pas cu pas ---------- */
   var outTimers = [], outStep = 0, OUT_AT = [0, 2200, 4600, 8200, 15500, 20500];     // clipa reala (ms) la care incepe fiecare pas cand merge singura
   function outPlan() { if (!M.outagePlan) return null; try { return M.outagePlan(st.it, st.pv, st.bess, A); } catch (e) { return null; } }
+  function minWord(sec) { var m = Math.max(1, Math.round(sec / 60)); return m === 1 ? 'un minut' : m === 2 ? 'două minute' : m + ' minute'; }
+  function minKey(sec) { return Math.max(1, Math.round(sec / 60)) + ' min'; }
+  // Cele trei surse: doua alimentari din retea (transformatoarele existente) si un singur generator pe gaz, de rezerva.
+  // Un generator pe gaz porneste in circa un minut si preia consumul in trepte, deci UPS-urile duc singure primele minute.
+  // Nu are rezervor: arde gaz din conducta, cat timp reteaua de gaz are presiune.
   function outSteps() {
-    var p = outPlan() || {}, gs = p.genStartS || 15, gl = p.genLoadS || 45, um = p.upsMinutes || 10, rm = p.retransferMin || 5, fuel = '';
-    if (p.genCount && p.genMW) fuel += ' Sunt ' + p.genCount + ' generatoare de câte ' + mw(p.genMW) + (p.genNeeded && p.genNeeded < p.genCount ? '; ajung ' + p.genNeeded + ', restul sunt rezervă' : '') + '.';
-    if (p.fuelLph && p.fuelHours) fuel += ' Ard cam ' + num(Math.round(p.fuelLph / 5) * 5) + ' de litri de motorină pe oră, iar rezervorul' + (p.tankLiters ? ' de ' + num(Math.round(p.tankLiters / 100) * 100) + ' de litri' : '') + ' ajunge ' + trim(num(p.fuelHours, 0)) + ' de ore.';
+    var p = outPlan() || {}, gs = p.genStartS || 60, gl = p.genLoadS || 120, um = p.upsMinutes || 10, rm = p.retransferMin || 5;
+    var one = !p.genCount || p.genCount === 1, gen = '';
+    if (p.genMW) gen += one ? ' Este un singur generator, de circa ' + mw(p.genMW) + '.' : ' Sunt ' + p.genCount + ' generatoare de câte ' + mw(p.genMW) + '.';
+    gen += ' Nu are rezervor: arde gaz din conductă' + (p.gasM3h ? ', cam ' + num(p.gasM3h[0]) + '–' + num(p.gasM3h[1]) + ' m³ pe oră la sarcină plină' : '') + '. Merge deci cât timp rețeaua de gaz are presiune.';
     return [
-      { t: 'Secunda 0', k: '0 s', h: 'Rețeaua cade.', d: 'Punctele albastre de pe cablul dinspre postul de transformare se opresc.', sc: 1, src: 'UPS-urile (bateriile mici din hală)' },
-      { t: 'Aceeași clipă', k: 'UPS', h: 'UPS-urile țin calculatoarele pornite.', d: 'Preiau tot consumul fără nicio pauză și îl pot duce singure cam ' + um + ' minute. Luminițele lor devin portocalii.', sc: 1, src: 'UPS-urile (bateriile mici din hală)' },
-      { t: 'Secunda ' + gs, k: gs + ' s', h: 'Generatoarele diesel pornesc.', d: 'Motoarele se turează. Până ajung la turație, UPS-urile duc în continuare tot consumul.', sc: 1, src: 'UPS-urile, generatoarele pornesc' },
-      { t: 'Secunda ' + gl, k: gl + ' s', h: 'Generatoarele duc tot consumul.', d: 'Se vede fumul la coșuri și curentul portocaliu dinspre ele.' + fuel, sc: 2, src: 'generatoarele' },
-      { t: 'Când revine rețeaua', k: 'revine', h: 'Centrul trece înapoi pe rețea.', d: 'Așteptăm ' + rm + ' minute ca rețeaua să fie stabilă, apoi generatoarele se răcesc și se opresc. Clienții nu au simțit nimic.', sc: 3, src: 'rețeaua; generatoarele se răcesc' }
+      { t: 'Secunda 0', k: '0 s', h: 'Rețeaua cade pe amândouă alimentările.', d: 'Punctele albastre care vin dinspre transformatoare se opresc.', sc: 1, src: 'UPS-urile (bateriile mici din hală)' },
+      { t: 'Aceeași clipă', k: 'UPS', h: 'UPS-urile țin calculatoarele pornite.', d: 'Preiau tot consumul fără nicio pauză, cu tot cu pompele de răcire. Au baterii pentru circa ' + um + ' minute. Luminițele lor devin portocalii.', sc: 1, src: 'UPS-urile (bateriile mici din hală)' },
+      { t: 'După circa ' + minWord(gs), k: minKey(gs), h: 'Generatorul pe gaz pornește.', d: 'Un motor pe gaz are nevoie de circa ' + minWord(gs) + ' ca să pornească și să ajungă la turație. Până atunci UPS-urile duc în continuare tot consumul.', sc: 1, src: 'UPS-urile; generatorul pornește' },
+      { t: 'După circa ' + minWord(gl), k: minKey(gl), h: 'Generatorul duce tot consumul.', d: 'L-a preluat în trepte, nu dintr-odată. Se văd gazele arse la coș și curentul portocaliu dinspre generator.' + gen, sc: 2, src: 'generatorul pe gaz' },
+      { t: 'Când revine rețeaua', k: 'revine', h: 'Centrul trece înapoi pe rețea.', d: 'Așteptăm ' + rm + ' minute ca rețeaua să fie stabilă, apoi generatorul se răcește și se oprește. Clienții nu au simțit nimic.', sc: 3, src: 'rețeaua; generatorul se răcește' }
     ];
   }
   function drawOutage() {
@@ -812,13 +899,13 @@
       '<div class="ctrl"><label for="s-occ">Cât timp sunt închiriate GPU-urile</label><output id="o-occ" for="s-occ"></output><input type="range" id="s-occ" min="30" max="95" step="1" value="' + A.occupancy * 100 + '"></div></div>';
     $('fund').innerHTML = fundBtns(); $('fund2').innerHTML = fundBtns();
     $('s-pv').max = BZ.pvDrawMWp; $('s-pv').value = st.pv; $('s-bess').value = st.bess;
-    drawAssumptions(); drawFund(); drawPlace();
+    drawAssumptions(); drawFund(); drawPlace(); drawHall();
 
     if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Trage cu degetul ca să rotești · două degete apropie';
     has3d = Scene3D.init({
       host: $('view'), canvas: $('gl'), labels: $('labels'),
       onPick: function (id) { hideTip(); if (PICK_CH[id] !== undefined && !st.rack) goChapter(PICK_CH[id]); },
-      onHover: function (id, x, y) { if (id && !st.rack) showTip('<b>' + PICK_NAME[id] + '</b><br>Apasă pentru explicații', x, y); else hideTip(); },
+      onHover: function (id, x, y) { if (id && !st.rack) showTip('<b>' + PICK_NAME[id] + '</b><br>' + (PICK_NOTE[id] ? PICK_NOTE[id] + '<br>' : '') + 'Apasă pentru explicații', x, y); else hideTip(); },
       onNorth: (function () { var last = 9; return function (az) { if (Math.abs(az - last) > 0.01) { last = az; $('north').style.transform = 'rotate(' + az.toFixed(3) + 'rad)'; } }; })(),
       onTouched: function () { $('hint').classList.add('gone'); }
     });

@@ -16,3 +16,12 @@ Site-ul este un singur fișier HTML, făcut din piesele de mai jos. Tot proiectu
 - `web/index.html`: varianta pentru linkul public, cu imagine de previzualizare.
 
 Fonturile Barlow au licența SIL Open Font License, iar three.js licența MIT.
+
+## Versiunea 11, din 3 decembrie 2026: hală nouă
+
+Centrul nu mai intră în hala liberă 1. Se construiește o hală nouă, de circa 870 m², pe terenul liber de lângă hala 2 și hala liberă 2, spre calea ferată. Curentul vine din cele două transformatoare pe care baza le are deja, iar rezerva este un singur generator pe gaz. Nu mai există post de transformare nou și nici generatoare diesel.
+
+- Cifrele pentru bancă (`BANK` în `src/model.js`) sunt cifre fixe, luate din calculul planului pentru bancă. În dosarul proiectului ele sunt în `hala-noua/numbers.json`, iar explicațiile în `hala-noua/FACTS.md`. Hală și instalații: 0,5 fix plus 9,5 pe MW, adică 10,0 mil. €.
+- Locul transformatoarelor existente în machetă este provizoriu. Se schimbă într-un singur loc: `TRAFO_OLD` din `src/scene/30b-plan.js` (coordonatele bazei, `rot` în sferturi de tură). Șanțul de cabluri, sosirea de 20 kV și eticheta se mută singure.
+- Calendarul are 34 de luni, cu pornirea în trimestrul 4 din 2029.
+- Versiunea 10 (centrul în hala liberă 1) este păstrată în istoricul depozitului public (commitul `bf993f0`) și, în dosarul proiectului, în `site/arhiva/v10-hala-existenta/`.

@@ -171,6 +171,7 @@ dl.stats { margin: 0; }
 details { font-size: 13.5px; }
 details summary { cursor: pointer; color: var(--muted); font-weight: 500; }
 details[open] summary { margin-bottom: 8px; }
+details .tblwrap + .fine, details .fine + .fine { margin-top: 8px; }
 
 .tblwrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
@@ -230,10 +231,16 @@ table.txt th, table.txt td { text-align: left; vertical-align: top; }
 .gtrack { position: relative; height: 12px; border-radius: 6px; background: var(--surface-2); }
 .gbar { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: var(--muted); opacity: .55; }
 .gbar.b { background: var(--ink); opacity: 1; }
+/* jalon in calendar (decizia de finantare, punerea in functiune): un romb, gol pana cand cursorul trece de el */
+.gbar.ms { top: 1px; bottom: auto; width: 10px; height: 10px; margin-left: -5px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 2px; background: var(--surface); opacity: 1; transform: rotate(45deg); }
+.gbar.ms.end { margin-left: -11px; }
+.grow.done .gbar.ms { background: var(--ink); }
 .gtrack::after { content: ""; position: absolute; left: var(--now); top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--gen); }
 .gaxis .gtrack { background: none; height: 16px; } .gaxis .gtrack::after { display: none; }
 .gaxis b { position: absolute; top: 0; transform: translateX(-50%); font: 500 11px var(--font-body); color: var(--muted); white-space: nowrap; }
 .gaxis b:first-child { transform: none; }
+/* calendarul are 34 de luni: pe axa raman doar start, luna 12 si luna 24, ca etichetele sa nu se atinga */
+.gaxis b:nth-child(even) { display: none; }
 .risks { display: flex; flex-direction: column; gap: 12px; }
 .risk { border-left: 3px solid var(--line); padding-left: 12px; display: flex; flex-direction: column; gap: 4px; }
 .risk p { font-size: 14px; }
@@ -284,7 +291,6 @@ table.sens td.cur button { outline: 2px solid var(--ink); outline-offset: 1px; }
   .brand h1 { font-size: 18px; }
   .seg button { padding: 6px 11px; }
   #t-pl td:not(:first-child) { white-space: nowrap; }
-  .gaxis b:nth-child(even) { display: none; }
 }
 @media (max-width: 480px) {
   table { font-size: 12.5px; } th, td { padding: 6px 5px; }

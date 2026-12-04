@@ -1,4 +1,4 @@
-    /* --- birourile si dispeceratul (est). Peretele de est este plin: e zidul antifoc spre restul halei, deci fara ferestre acolo --- */
+    /* --- birourile si dispeceratul (est). Frontonul de est este plin: pe el stau peretele video si vestiarele, deci fara ferestre acolo --- */
     // de la nord la sud: grup sanitar si chicineta + sala de sedinte, dispeceratul cu perete video, holul de la intrare cu vestiar
     var in_oa = xO + 0.125, in_ob = in_xb, in_zN = -5.2, in_zL = 4.6, in_xM = xO + 3.85, in_zW = -7.0, in_z0 = (in_zN + in_zL) / 2;
     var in_xG = Math.max(in_oa + 1.6, Math.min(in_ob - 1.6, xEnt)), in_xWd = in_xM - 0.75;

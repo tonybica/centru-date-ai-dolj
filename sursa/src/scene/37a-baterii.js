@@ -1,5 +1,5 @@
     // baterii mari de stocare: varianta de baza nu are (nB = 0) si atunci nu se deseneaza nimic. Daca se cer, stau in RZ.bess, cate doua containere pe rand,
-    // cu statia de conversie la capatul de vest; cablurile merg prin canal pe marginea de vest a platformei pana la santul comun.
+    // cu statia de conversie la capatul de vest; cablurile merg prin canal spre sud, pe langa postul de gaz (pe sub teava lui, care sta pe suporti), pana la santul comun.
     var bess = grp(root), bessI = null, bessZ = RZ.bess, bessA = null, bessPath = null;
     if (nB) {
       var en_bx = RZ.bess[0] + 1.7, en_bz = RZ.bess[3] - 3.2, en_brow = Math.ceil(nB / 2), en_bza = Math.max(RZ.bess[2] + 0.2, en_bz - (en_brow - 1) * 5.6 - 2.3), en_bF = [RZ.bess[0] + 0.2, RZ.bess[1] - 0.2, en_bza, RZ.bess[3] - 0.2];
@@ -20,9 +20,9 @@
       bessPath = [[en_bx, en_bz + 1.2], [en_bx, zCor], [xInB, zCor], [xInB, zNw]];
       tag(bess, 'bess');
     }
-    // patru stalpi noi de iluminat pe marginile platformei, cu bratul spre instalatii; noaptea lumineaza
+    // patru stalpi noi de iluminat pe marginile platformei, cu bratul spre instalatii; noaptea lumineaza (al doilea sta langa rampa de acces, nu in ea)
     (function () {
-      var lp = [[platX0 + 1.5, platZ0 + 0.8, 0], [(platX0 + platX1) / 2 + 4, platZ0 + 0.8, 0], [platX1 - 0.8, platZ0 + 0.8, 0], [platX1 - 0.8, (platZ0 + platZ1) / 2 + 6, -Math.PI / 2]];
+      var lp = [[platX0 + 1.5, platZ0 + 0.8, 0], [accX1 + 2, platZ0 + 0.8, 0], [platX1 - 0.8, platZ0 + 0.8, 0], [platX1 - 0.8, (platZ0 + platZ1) / 2 + 6, -Math.PI / 2]];
       var li = inst(lampG, lampTpl(), lp.length), gl = new T.InstancedMesh(new T.PlaneGeometry(30, 30), SH.glow, lp.length), qF = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2), q;
       for (q = 0; q < lp.length; q++) {
         qq.setFromAxisAngle(yAx, lp[q][2]); mtx.compose(pos.set(lp[q][0], 0.2, lp[q][1]), qq, one); li.setMatrixAt(q, mtx);

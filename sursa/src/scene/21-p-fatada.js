@@ -1,4 +1,4 @@
-  /* ---------- piese pentru hala renovata: acoperis in doua ape, usi, ferestre, burlane, camere (zw = fata peretelui, s = +1 spre sud, -1 spre nord) ---------- */
+  /* ---------- piese pentru hala centrului: acoperis in doua ape, usi, ferestre, burlane, camere (zw = fata peretelui, s = +1 spre sud, -1 spre nord) ---------- */
   var FAT_SL = 0.09, FAT_RDG = 7.9;           // panta si inaltimea coamei halei centrului; se iau din planul bazei la fiecare constructie (vezi 31-fatada.js)
   function fatMats() {                        // tabla noua de acoperis: se ridica si se stinge odata cu acoperisul, deci intra in ROOFM
     if (SH.haRoof) return;

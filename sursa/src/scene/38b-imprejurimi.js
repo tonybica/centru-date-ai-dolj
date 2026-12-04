@@ -1,9 +1,11 @@
     /* --- imprejurimile bazei: relief, triaj, platforma chimica, strada, vecini, linia de 110 kV, orasul, nori --- */
     // Tot ce e aici sta in afara perimetrului. Obiectele vopsite simplu intra in doua plase colorate pe varfuri (im_vc aproape, cu umbra; im_vf departe),
     // ca sa coste doua desene oricate ar fi. Solul mare e o singura plasa, impinsa putin in adancime, ca nimic asezat pe el sa nu palpaie.
+    // Ca si 38a, fisierul este scris in reperul VECHI si se deseneaza in `baseG`: planul de mai jos este copia din OLD. Doar norii stau in `root`, in reperul nou.
     peisajMats();
-    var envG = grp(root);
+    var envG = grp(baseG);
     (function () {
+      var PER = OLD.PER, RAIL = OLD.RAIL, x0 = OLD.x0, z0 = OLD.z0, z1 = OLD.z1, cx = OLD.cx, cz = OLD.cz;
       var iR = rng(4242), vc = new ImVC(), vf = new ImVC(), n, glow = [], lamps = [], noT = [];
       var yT = 0.18, yR = 0.35;                                           // fata de sus a pietrei sparte si a sinei
       function inPer(x, z, m) {                                            // punct in interiorul perimetrului, cu o margine de m metri

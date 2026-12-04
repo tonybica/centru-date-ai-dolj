@@ -1,29 +1,32 @@
     /* --- baza existenta: curti, drumuri interioare, cele 26 de cladiri, depozite, camioane, stalpi vechi, gard si poarta --- */
+    // ATENTIE: tot fisierul este scris in reperul VECHI (x = v - 23.5, z = u - 369) si se deseneaza in `baseG`, mutat cu BSH. Planul vine din OLD (30b-plan.js),
+    // iar ce trebuie sa ramana liber pe terenul halei noi vine din CLR, trecut in reperul vechi. Nu amesteca aici coordonate din reperul nou.
     bazaMats();
-    var siteG = grp(root), fenceG = grp(root);
+    var baseG = grp(root); baseG.position.set(BSH.x, 0, BSH.z);
+    var siteG = grp(baseG), fenceG = grp(baseG), bz_P = OLD.PER, bz_B = OLD.BZ, bz_clr = CLR.map(toOld);
     var bz_R = rng(2611), bz_occ = [], bz_o = 0.3, bz_og = 0.25, bz_ph = 0.5, bz_cy = 0.025, bz_sy = 0.04, bz_q, bz_t;
     function bz_ov(a, xa, xb, za, zb) { return xa < a[1] && xb > a[0] && za < a[3] && zb > a[2]; }
     function bz_hit(xa, xb, za, zb) { for (var q = 0; q < bz_occ.length; q++) if (bz_ov(bz_occ[q], xa, xb, za, zb)) return true; return false; }
     function bz_in(x, z, m) {                            // punct in interiorul perimetrului, la cel putin m metri de gard
-      for (var q = 0; q < PER.length; q++) { var A = PER[q], B2 = PER[(q + 1) % PER.length], ex = B2[0] - A[0], ez = B2[1] - A[1]; if (-((x - A[0]) * ez - (z - A[1]) * ex) / Math.hypot(ex, ez) < (m || 0)) return false; }
+      for (var q = 0; q < bz_P.length; q++) { var A = bz_P[q], B2 = bz_P[(q + 1) % bz_P.length], ex = B2[0] - A[0], ez = B2[1] - A[1]; if (-((x - A[0]) * ez - (z - A[1]) * ex) / Math.hypot(ex, ez) < (m || 0)) return false; }
       return true;
     }
     function bz_put(xa, xb, za, zb, m) { m = m === undefined ? 1 : m; if (bz_hit(xa, xb, za, zb) || !bz_in(xa, za, m) || !bz_in(xb, zb, m) || !bz_in(xa, zb, m) || !bz_in(xb, za, m)) return false; bz_occ.push([xa, xb, za, zb]); return true; }
-    // locuri ocupate: cladirile, hala centrului, platforma noua cu banda libera de 6 m, trotuarul de la sud cu drumul pana la el
-    BZ.forEach(function (b) { bz_occ.push([b.x0 - 0.8, b.x1 + 0.8, b.z0 - 0.8, b.z1 + 0.8]); });
-    bz_occ.push([HALL.x0 - 0.8, HALL.x1 + 0.8, HALL.z0 - 0.8, HALL.z1 + 0.8]);
-    bz_occ.push([platX0 - 1, platX1 + 6.5, platZ0 - 6.5, platZ1 + 0.5]);
-    bz_occ.push([-W / 2 - 1, W / 2 + 7, D / 2 - 0.5, D / 2 + 13]);
+    // locuri ocupate: cladirile, apoi terenul halei noi (hala, platforma, trotuarul si aleea, cu banda libera de 6 m) si traseele noi de cabluri
+    bz_B.forEach(function (b) { bz_occ.push([b.x0 - 0.8, b.x1 + 0.8, b.z0 - 0.8, b.z1 + 0.8]); });
+    bz_clr.forEach(function (r) { bz_occ.push(r); });
     var bz_nB = bz_occ.length;
+    CLRS.forEach(function (r) { bz_occ.push(toOld(r)); });
+    function bz_free(x, z, hw, hd) { for (var q = 0; q < bz_clr.length; q++) if (bz_ov(bz_clr[q], x - hw, x + hw, z - hd, z + hd)) return false; return true; }   // nu calca pe terenul halei noi
 
     /* solul: pietris batut pe tot perimetrul, drumuri vechi de beton intre sirurile de cladiri */
     (function () {
       var a = batch.acc(siteG, SH.bzGround, false), q, co = Math.cos(0.6) / 26, si = Math.sin(0.6) / 26;
       function uv(p) { return [p[0] * co + p[1] * si, p[1] * co - p[0] * si]; }                 // textura este rotita fata de cladiri, ca repetarea sa nu se vada
-      for (q = 1; q < PER.length - 1; q++) bzTri(a, [[PER[0][0], 0, PER[0][1]], [PER[q][0], 0, PER[q][1]], [PER[q + 1][0], 0, PER[q + 1][1]]], [0, 1, 0], [uv(PER[0]), uv(PER[q]), uv(PER[q + 1])]);
+      for (q = 1; q < bz_P.length - 1; q++) bzTri(a, [[bz_P[0][0], 0, bz_P[0][1]], [bz_P[q][0], 0, bz_P[q][1]], [bz_P[q + 1][0], 0, bz_P[q + 1][1]]], [0, 1, 0], [uv(bz_P[0]), uv(bz_P[q]), uv(bz_P[q + 1])]);
     })();
     var bz_gA = [177.27, -377.34], bz_gB = [182.73, -372.66];                           // stalpii portii, pe latura tesita din colt
-    var bz_roads = [[139, 148, -357, 4], [143, 182.5, -357, -349], [174.5, 182.5, -371, -357], [-8, 139, -161.5, -152.5], [78, 86.5, -309, -161.5], [12, 139, -317, -309]];
+    var bz_roads = OLD.ROADS;
     bz_roads.forEach(function (r, n) {
       var w = r[1] - r[0], d = r[3] - r[2], lz = d > w, len = Math.max(w, d), q, m;
       flat(siteG, w, d, SH.bzConc, (r[0] + r[1]) / 2, bz_cy, (r[2] + r[3]) / 2);
@@ -35,8 +38,8 @@
     bzQuad(batch.acc(siteG, SH.bzConc, false), [[174.5, bz_cy, -371], [182.5, bz_cy, -371], [bz_gB[0], bz_cy, bz_gB[1]], [bz_gA[0], bz_cy, bz_gA[1]]], [0, 1, 0], [[14.5, -30.9], [15.2, -30.9], [15.2, -31.1], [14.8, -31.4]]);
     // pete: zone umede si inchise la culoare, ulei, urmele din curtea A unde intorc camioanele
     for (i = 0; i < (Q.lite ? 30 : 56); i++) {
-      var bz_px = x0 + bz_R() * spanX, bz_pz = z0 + bz_R() * spanZ, bz_pw = 5 + bz_R() * 16;
-      if (bz_in(bz_px, bz_pz, 4)) flat(siteG, bz_pw, bz_pw * (0.25 + bz_R() * 0.5), SH.bzStain, bz_px, bz_sy + (i % 5) * 0.002, bz_pz, bz_R() * 3);
+      var bz_px = OLD.x0 + bz_R() * spanX, bz_pz = OLD.z0 + bz_R() * spanZ, bz_pw = 5 + bz_R() * 16, bz_pk = bz_in(bz_px, bz_pz, 4), bz_pd = bz_pk ? bz_pw * (0.25 + bz_R() * 0.5) : 0, bz_pr = bz_pk ? bz_R() * 3 : 0;
+      if (bz_pk && bz_free(bz_px, bz_pz, bz_pw / 2, bz_pw / 2)) flat(siteG, bz_pw, bz_pd, SH.bzStain, bz_px, bz_sy + (i % 5) * 0.002, bz_pz, bz_pr);
     }
     [[40, -62, 80, 24, 0.08], [66, -48, 46, 22, -0.5], [8, -64, 40, 14, 0.15], [52, -66, 9, 64, 1.35], [44, -58, 9, 60, 1.8], [30, 40, 60, 20, 0.1], [62, 50, 50, 12, -0.1], [-10, 36, 18, 34, 0]].forEach(function (e, n) {
       flat(siteG, e[2], e[3], SH.bzStain, e[0], bz_sy + 0.012 + n * 0.002, e[1], e[4]);
@@ -56,25 +59,25 @@
       for (q = 0; q < bz_nB; q++) if (bz_ov(bz_occ[q], r[0], r[1], r[2], r[3])) return false;
       return true;
     }
-    function bz_roof(b, open) {                          // acoperisul din bucati de circa 12 m; cateva sunt carpite cu alta tabla
-      var r = bzRoof(b), a0 = (r.alongX ? b.x0 : b.z0) - (open ? 0 : bz_og), a1 = (r.alongX ? b.x1 : b.z1) + bz_og, n = Math.max(1, Math.round((a1 - a0) / 12)), q, m0 = bz_roofM(b.roof), m1 = m0 === SH.bzRoofM ? SH.bzRoofL : SH.bzRoofM;
-      for (q = 0; q < n; q++) bzRoofPart(siteG, n > 2 && q > 0 && bz_R() < 0.16 ? m1 : m0, b, r, a0 + (a1 - a0) * q / n, a0 + (a1 - a0) * (q + 1) / n, bz_o, 0.12, q === 0 && !open, q === n - 1);
+    function bz_roof(b) {                          // acoperisul din bucati de circa 12 m; cateva sunt carpite cu alta tabla
+      var r = bzRoof(b), a0 = (r.alongX ? b.x0 : b.z0) - bz_og, a1 = (r.alongX ? b.x1 : b.z1) + bz_og, n = Math.max(1, Math.round((a1 - a0) / 12)), q, m0 = bz_roofM(b.roof), m1 = m0 === SH.bzRoofM ? SH.bzRoofL : SH.bzRoofM;
+      for (q = 0; q < n; q++) bzRoofPart(siteG, n > 2 && q > 0 && bz_R() < 0.16 ? m1 : m0, b, r, a0 + (a1 - a0) * q / n, a0 + (a1 - a0) * (q + 1) / n, bz_o, 0.12, q === 0, q === n - 1);
     }
-    function bz_ped(b, m, open) {                        // triunghiul de perete de sub coama, la cele doua capete
+    function bz_ped(b, m) {                        // triunghiul de perete de sub coama, la cele doua capete
       var r = bzRoof(b), uvS = m.userData.uv || 4, a = batch.acc(siteG, m, true), c0 = r.alongX ? r.cz : r.cx;
       [[r.alongX ? b.x0 : b.z0, -1], [r.alongX ? b.x1 : b.z1, 1]].forEach(function (c, qi) {
-        var ce = c[0] + (open && qi === 0 ? 0.02 : 0);                                  // la hala lunga, capatul dinspre centru ramane inchis si cand acoperisul centrului este ridicat
+        var ce = c[0];
         var P = function (cc, y) { return r.alongX ? [ce, y, cc] : [cc, y, ce]; };
         bzTri(a, [P(c0 - r.half, b.h), P(c0 + r.half, b.h), P(c0, b.h + r.rise)], r.alongX ? [c[1], 0, 0] : [0, 0, c[1]], [[(c0 - r.half) / uvS, b.h / uvS], [(c0 + r.half) / uvS, b.h / uvS], [c0 / uvS, (b.h + r.rise) / uvS]]);
       });
     }
-    function bz_gut(b, r, open) {                        // jgheab pe fiecare streasina, burlan cu cot la capete
-      var ye = b.h - bz_o * BZ_SLOPE, a0 = (r.alongX ? b.x0 : b.z0) - (open ? 0 : bz_og), a1 = (r.alongX ? b.x1 : b.z1) + bz_og, c0 = r.alongX ? r.cz : r.cx, sg, e;
+    function bz_gut(b, r) {                        // jgheab pe fiecare streasina, burlan cu cot la capete
+      var ye = b.h - bz_o * BZ_SLOPE, a0 = (r.alongX ? b.x0 : b.z0) - bz_og, a1 = (r.alongX ? b.x1 : b.z1) + bz_og, c0 = r.alongX ? r.cz : r.cx, sg, e;
       for (sg = -1; sg <= 1; sg += 2) {
         var ce = c0 + sg * (r.half + bz_o + 0.05), cw = c0 + sg * (r.half + 0.09), cm = c0 + sg * (r.half + bz_o / 2 + 0.05), hh = ye - 0.16;
         if (r.alongX) box(siteG, a1 - a0, 0.1, 0.12, SH.dark, (a0 + a1) / 2, ye - 0.11, ce, false); else box(siteG, 0.12, 0.1, a1 - a0, SH.dark, ce, ye - 0.11, (a0 + a1) / 2, false);
         if (Q.lite) continue;
-        for (e = open ? 1 : 0; e < 2; e++) {
+        for (e = 0; e < 2; e++) {
           var al = e ? a1 - bz_og - 0.7 : a0 + bz_og + 0.7;
           if (r.alongX) { box(siteG, 0.09, hh, 0.09, SH.dark, al, hh / 2, cw, false); box(siteG, 0.09, 0.09, bz_o + 0.1, SH.dark, al, ye - 0.2, cm, false); }
           else { box(siteG, 0.09, hh, 0.09, SH.dark, cw, hh / 2, al, false); box(siteG, bz_o + 0.1, 0.09, 0.09, SH.dark, cm, ye - 0.2, al, false); }
@@ -94,14 +97,14 @@
         t = lo + (hi - lo) * (q + 0.3 + bz_R() * 0.4) / n; var cw = 1 + bz_R() * 1.6, ch = 0.6 + bz_R() * 1.4, cc = c0 + (bz_R() - 0.5) * (r.half - 1.6);
         if (along) box(siteG, cw, ch, 1.2, SH.wood, t, ch / 2, cc); else box(siteG, 1.2, ch, cw, SH.wood, cc, ch / 2, t);
       }
-      bz_roof(b, false);
+      bz_roof(b);
     }
     function bz_bld(b) {
-      var r = bzRoof(b), open = b.id === 1, wm = bz_mas[b.id] ? SH.bzWallB : b.id % 2 ? SH.bzRoofL : SH.bzRoofM, dm = wm === SH.bzRoofM ? SH.bzRoofL : SH.bzRoofM, wx0 = b.x0 + (open ? 0.02 : 0), sides = bz_side[b.id] || [], q, t, f;
+      var r = bzRoof(b), wm = bz_mas[b.id] ? SH.bzWallB : b.id % 2 ? SH.bzRoofL : SH.bzRoofM, dm = wm === SH.bzRoofM ? SH.bzRoofL : SH.bzRoofM, wx0 = b.x0, sides = bz_side[b.id] || [], q, t, f;
       if (b.kind === 'sopron') { bz_shed(b, r); return; }
       box(siteG, b.x1 - wx0, b.h - bz_ph, b.z1 - b.z0, wm, (wx0 + b.x1) / 2, (b.h + bz_ph) / 2, r.cz);
-      box(siteG, b.x1 + 0.04 - (wx0 - (open ? 0 : 0.04)), bz_ph, b.z1 - b.z0 + 0.08, SH.base, (wx0 - (open ? 0 : 0.04) + b.x1 + 0.04) / 2, bz_ph / 2, r.cz);
-      bz_ped(b, wm, open); bz_roof(b, open); bz_gut(b, r, open);
+      box(siteG, b.x1 - wx0 + 0.08, bz_ph, b.z1 - b.z0 + 0.08, SH.base, (wx0 + b.x1) / 2, bz_ph / 2, r.cz);
+      bz_ped(b, wm); bz_roof(b); bz_gut(b, r);
       if (b.kind === 'birou') {                          // birouri: ferestre pe toate laturile, pe fiecare etaj, si intrarea pe sud
         var nF = Math.max(1, Math.floor(b.h / 3.2));
         [0, 1, 2, 3].forEach(function (s2) {
@@ -133,19 +136,19 @@
           got.push(t);
         }
         if (b.h >= 5 && !(Q.lite && s2 !== sides[0])) for (w = lo + 3; w < hi - 2; w += 6) {
-          if (got.some(function (g2) { return Math.abs(g2 - w) < 3.7; }) || (open && s2 === 0 && w < platX1 + 3)) continue;
+          if (got.some(function (g2) { return Math.abs(g2 - w) < 3.7; })) continue;
           bz_el(SH.glass, b, s2, w, b.h - 1.3, 2.4, 0.9, 0.08, false);
         }
       });
     }
-    BZ.forEach(bz_bld);
+    bz_B.forEach(bz_bld);
     // cabina portarului, langa poarta
     var bz_gh = { id: 99, x0: 168.5, x1: 172.5, z0: -375.6, z1: -372.6, h: 2.8, roof: 0x8d9193, kind: 'birou' };
     bz_bld(bz_gh); bz_occ.push([bz_gh.x0 - 0.5, bz_gh.x1 + 0.5, bz_gh.z0 - 0.5, bz_gh.z1 + 1.6]);
     bz_roads.forEach(function (r) { bz_occ.push(r); });
     bz_occ.push([174, 183, -378, -357]);
     var bz_nR = bz_occ.length;
-    bz_occ.push([YA.x0, YA.x1, YA.z0, YA.z1]);           // curtea A ramane libera: acolo intorc camioanele
+    bz_occ.push([OLD.YA.x0, OLD.YA.x1, OLD.YA.z0, OLD.YA.z1]);           // curtea A ramane libera: acolo intorc camioanele
 
     /* gramada de nisip din curtea A, fier vechi si materiale stivuite, punctul de alimentare cu motorina */
     [[80, -30, 13, 3.3, 8, 0.3], [71, -27, 8, 2.2, 6, 1.1], [88, -33, 7, 2.7, 5.5, 2.0], [77, -36, 6, 1.6, 4, 0.5]].forEach(function (e) { blob(siteG, SH.soil, e[0], -0.25, e[1], e[2], e[3], e[4], e[5], true); });
@@ -238,15 +241,15 @@
     /* gardul din panouri de beton pe tot perimetrul; se opreste unde un perete de cladire tine loc de gard; poarta este pe latura tesita din colt */
     (function () {
       var fh = 2.3, q, s2, u, cell = 0.25;
-      function near(x, z) { for (var n = 0; n <= BZ.length; n++) { var b = n < BZ.length ? BZ[n] : HALL; if (x > b.x0 - 0.6 && x < b.x1 + 0.6 && z > b.z0 - 0.05 && z < b.z1 + 0.05) return true; } return false; }
+      function near(x, z) { for (var n = 0; n < bz_B.length; n++) { var b = bz_B[n]; if (x > b.x0 - 0.6 && x < b.x1 + 0.6 && z > b.z0 - 0.05 && z < b.z1 + 0.05) return true; } return false; }
       function run(ax, az, bx, bz2, last) {
         var dx = bx - ax, dz = bz2 - az, len = Math.hypot(dx, dz), ang = Math.atan2(-dz, dx), np = Math.max(1, Math.round(len / 3)) * (Q.lite ? 0.5 : 1);
         box(fenceG, len, fh, 0.07, SH.bzWallB, (ax + bx) / 2, fh / 2, (az + bz2) / 2, true, [0, ang, 0]);
         np = Math.max(1, Math.round(np));
         for (u = 0; u < np + (last ? 1 : 0); u++) box(fenceG, 0.18, fh + 0.18, 0.18, SH.bzWallB, ax + dx * u / np, (fh + 0.18) / 2, az + dz * u / np, true, [0, ang, 0]);
       }
-      for (q = 0; q < PER.length; q++) {
-        var A = PER[q], B2 = PER[(q + 1) % PER.length], dx = B2[0] - A[0], dz = B2[1] - A[1], len = Math.hypot(dx, dz), n = Math.round(len / cell), st = -1;
+      for (q = 0; q < bz_P.length; q++) {
+        var A = bz_P[q], B2 = bz_P[(q + 1) % bz_P.length], dx = B2[0] - A[0], dz = B2[1] - A[1], len = Math.hypot(dx, dz), n = Math.round(len / cell), st = -1;
         if (q === 2) { run(A[0], A[1], bz_gA[0], bz_gA[1], true); run(bz_gB[0], bz_gB[1], B2[0], B2[1], false); continue; }
         for (s2 = 0; s2 <= n; s2++) {
           var blocked = s2 === n || near(A[0] + dx * (s2 + 0.5) / n, A[1] + dz * (s2 + 0.5) / n);

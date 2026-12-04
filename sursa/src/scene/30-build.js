@@ -46,8 +46,8 @@
     var R = rng(11), i, j, sd;
     var mtx = new T.Matrix4(), q0 = new T.Quaternion(), yAx = new T.Vector3(0, 1, 0), qPi = new T.Quaternion().setFromAxisAngle(yAx, Math.PI), one = new T.Vector3(1, 1, 1), pos = new T.Vector3(), qq = new T.Quaternion(), sc = new T.Vector3(), tc = new T.Color();
 
-    // Centrul sta in hala libera 1 a bazei (capatul dinspre calea ferata al halei lungi): 46 x 20 m, streasina la 7 m.
-    // Marimile cladirii nu mai depind de putere, pentru ca hala exista deja. Vezi 34-plan.js pentru planul bazei.
+    // Centrul sta intr-o hala NOUA, ridicata pe terenul liber de langa hala libera 2 (cladirea 7): 46 x 20 m, streasina la 7 m, ca hala in care statea pana la versiunea 10.
+    // Marimile cladirii nu depind de putere. Vezi 30b-plan.js pentru planul bazei si pentru cele doua repere de coordonate.
     var W = 46, D = 20, H = 7;
     var big = p.it >= 0.8, huge = false;
     root.rotation.y = NORTH_ROT;

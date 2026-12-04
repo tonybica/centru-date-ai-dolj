@@ -1,4 +1,4 @@
-    /* --- hala centrului: capatul renovat al halei lungi. Pereti cu panouri noi pe structura veche, soclu, usi, ferestre doar la birouri, trotuarul de la sud --- */
+    /* --- hala centrului: hala noua, ridicata de la zero pe terenul liber. Pereti din panouri pe structura de otel, soclu de beton, usi, ferestre doar la birouri, trotuarul de la sud --- */
     fatMats(); FAT_SL = BZ_SLOPE; FAT_RDG = bzRoofY(HALL, 0, 0);
     var bld = grp(root), floorG = grp(bld);
     box(floorG, W - 0.1, 0.3, D - 0.1, SH.floor, 0, 0.15, 0, false);
@@ -8,14 +8,10 @@
     box(wg, W, H, wt, SH.wall, 0, H / 2, -D / 2 + wt / 2); box(wg, W, H, wt, SH.wall, 0, H / 2, D / 2 - wt / 2);
     box(wg, wt, H, D - 2 * wt, SH.wall, -W / 2 + wt / 2, H / 2, 0);
     fatTri(wg, SH.wall, -W / 2, H, D / 2, ha_rise, -1); fatTri(wg, SH.wall, -W / 2 + wt, H, D / 2, ha_rise, 1);
-    // peretele antifoc dinspre restul halei (est): plin, fara goluri, urca 35 cm peste tabla si iese 30 cm in afara fatadelor
-    box(wg, wt - 0.02, H, D - 2 * wt, SH.wallIn, W / 2 - wt / 2 - 0.01, H / 2, 0);
-    fatTri(wg, SH.wallIn, W / 2 - wt, H, D / 2, ha_rise, -1);
-    for (sd = -1; sd <= 1; sd += 2) {
-      fatSlope(wg, SH.wallIn, W / 2 - wt, W / 2 - 0.02, 0, D / 2 + 0.3, sd, 0.6, 0.35, true);
-      fatSlope(wg, SH.trim, W / 2 - wt - 0.04, W / 2 - 0.005, 0, D / 2 + 0.33, sd, 0.035, 0.385, false);       // sortul de tabla de pe coronament
-    }
-    // soclul vechi de beton, cu sort nou de tabla deasupra; se intrerupe la usi si la locurile lasate pentru dulapurile de cabluri
+    // frontonul de est (spre drumul interior si cladirea 2): perete plin, la fel ca cel de vest; in spatele lui sunt dispeceratul si vestiarele
+    box(wg, wt, H, D - 2 * wt, SH.wall, W / 2 - wt / 2, H / 2, 0);
+    fatTri(wg, SH.wall, W / 2, H, D / 2, ha_rise, 1); fatTri(wg, SH.wall, W / 2 - wt, H, D / 2, ha_rise, -1);
+    // soclul de beton, cu sort de tabla deasupra; se intrerupe la usi si la locurile lasate pentru tabloul de sosire si dulapul de cabluri
     function ha_run(gaps, fn) {
       var xs = -W / 2, q, xe; gaps.sort(function (a, b) { return a[0] - b[0]; });
       for (q = 0; q <= gaps.length; q++) { xe = q < gaps.length ? gaps[q][0] : W / 2; if (xe - xs > 0.05) fn(xs, xe); if (q < gaps.length) xs = gaps[q][1]; }
@@ -28,12 +24,10 @@
     }
     ha_plinth(D / 2, 1, [[xD - 1.66, xD + 1.66], [xEnt - 1.0, xEnt + 1.0]]);
     ha_plinth(-D / 2, -1, [[xInG - 1.25, xInG + 1.25], [xInB - 1.25, xInB + 1.25], [ha_xT - 0.57, ha_xT + 0.57]]);
-    box(wg, 0.07, 0.8, D + 0.14, SH.base, -W / 2 - 0.035, 0.4, 0, false); box(wg, 0.1, 0.045, D + 0.2, SH.trim, -W / 2 - 0.05, 0.822, 0, false);
-    // coltare noi la capatul dinspre calea ferata si profil de imbinare cu restul halei (pe nord lasa libera banda tevilor de apa racita)
-    for (sd = -1; sd <= 1; sd += 2) {
+    for (sd = -1; sd <= 1; sd += 2) {                    // soclul celor doua frontoane si coltarele de tabla de la cele patru colturi
+      box(wg, 0.07, 0.8, D + 0.14, SH.base, sd * (W / 2 + 0.035), 0.4, 0, false); box(wg, 0.1, 0.045, D + 0.2, SH.trim, sd * (W / 2 + 0.05), 0.822, 0, false);
       box(wg, 0.16, H - 0.845, 0.16, SH.trim, -W / 2 + 0.05, (H + 0.845) / 2, sd * (D / 2 - 0.05), false);
-      if (sd > 0) box(wg, 0.12, H - 0.845, 0.03, SH.trim, W / 2 - 0.06, (H + 0.845) / 2, D / 2 + 0.015, false);
-      else { box(wg, 0.12, 1.35, 0.03, SH.trim, W / 2 - 0.06, 1.52, -D / 2 - 0.015, false); box(wg, 0.12, H - 3.6, 0.03, SH.trim, W / 2 - 0.06, (H + 3.6) / 2, -D / 2 - 0.015, false); }
+      box(wg, 0.16, H - 0.845, 0.16, SH.trim, W / 2 - 0.05, (H + 0.845) / 2, sd * (D / 2 - 0.05), false);
     }
 
     /* --- peretele de sud: intrarea birourilor, ferestre, usa de incarcare, firma --- */
@@ -81,7 +75,7 @@
     [-5, 5].forEach(function (z) { fatLouver(wg, z, 5.2, 2.0, 1.1, -W / 2, -1, true); });
 
     /* --- burlane, lumini, camere, paratrasnet --- */
-    var ha_dpS = [-22.4, -11.0, 6.4, 12.3], ha_dpN = [-22.4, -9.6, 0.4, 9.8];
+    var ha_dpS = [-22.4, -11.0, 6.4, 12.3], ha_dpN = [-22.4, -9.6, 1.2, 9.8];      // al treilea burlan de pe nord sta la 1,2, ca sa lase loc invertoarelor de la mijlocul peretelui
     ha_dpS.forEach(function (x) { fatDownpipe(wg, x, D / 2, 1, H - 0.165, 0.2); flat(platG, 0.3, 0.3, SH.dark, x + ha_px, 0.204, D / 2 + 0.37 + ha_pz); });
     ha_dpN.forEach(function (x) { fatDownpipe(wg, x, -D / 2, -1, H - 0.165, 0.2); flat(platG, 0.3, 0.3, SH.dark, x + ha_px, 0.204, -D / 2 - 0.37 + ha_pz); });
     [-17, 8.9].forEach(function (x) { fatLamp(wg, x, 4.4, D / 2, 1); });

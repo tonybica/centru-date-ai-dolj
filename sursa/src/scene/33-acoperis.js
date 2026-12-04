@@ -1,13 +1,13 @@
     /* --- acoperisul halei: doua ape cu panta bazei (9%), coama pe x; tabla noua, coama, jgheaburi. Se ridica si se stinge: doar materiale din ROOFM --- */
-    // Fata de sus a tablei este exact bzRoofY(HALL, x, z). Raman ocupate: fasia coamei (|z| < 0,75), marginile de 0,3 m de la fronton si de la peretele antifoc.
+    // Fata de sus a tablei este exact bzRoofY(HALL, x, z). Raman ocupate: fasia coamei (|z| < 0,75) si marginile de 0,3 m de la cele doua frontoane.
     roofGroup = grp(bld);
-    var ha_rx0 = -W / 2 - 0.12, ha_rx1 = W / 2 - wt, ha_zEv = D / 2 + 0.004, ha_rcx = (ha_rx0 + ha_rx1) / 2;
+    var ha_rx0 = -W / 2 - 0.12, ha_rx1 = W / 2 + 0.12, ha_zEv = D / 2 + 0.004, ha_rcx = (ha_rx0 + ha_rx1) / 2;
     for (sd = -1; sd <= 1; sd += 2) {
       fatSlope(roofGroup, SH.haRoof, ha_rx0, ha_rx1, 0, ha_zEv, sd, 0.12, 0, true);                              // panourile de acoperis
       fatSlope(roofGroup, SH.haRoof, ha_rx0, ha_rx1, ha_zEv, D / 2 + 0.1, sd, 0.015, 0, true);                   // picuratorul de peste jgheab
-      fatSlope(roofGroup, SH.roofUnit, ha_rx0 - 0.02, ha_rx1, 0, 0.3, sd, 0.012, 0.014, false);                  // tabla de coama
+      fatSlope(roofGroup, SH.roofUnit, ha_rx0 - 0.02, ha_rx1 + 0.02, 0, 0.3, sd, 0.012, 0.014, false);           // tabla de coama
       fatSlope(roofGroup, SH.roofTrim, ha_rx0 - 0.03, ha_rx0 + 0.09, 0, D / 2 + 0.1, sd, 0.2, 0.02, false);      // bordura de la frontonul de vest
-      fatSlope(roofGroup, SH.roofUnit, ha_rx1 - 0.14, ha_rx1, 0.3, D / 2, sd, 0.012, 0.014, false);              // sortul de la piciorul peretelui antifoc
+      fatSlope(roofGroup, SH.roofTrim, ha_rx1 - 0.09, ha_rx1 + 0.03, 0, D / 2 + 0.1, sd, 0.2, 0.02, false);      // bordura de la frontonul de est
       // jgheabul, prins de perete sub picurator, inchis la capete
       box(roofGroup, ha_rx1 - ha_rx0, 0.12, 0.18, SH.roofUnit, ha_rcx, H - 0.105, sd * (D / 2 + 0.1), false);
       box(roofGroup, ha_rx1 - ha_rx0 - 0.04, 0.006, 0.13, SH.roofTrim, ha_rcx, H - 0.043, sd * (D / 2 + 0.1), false);
