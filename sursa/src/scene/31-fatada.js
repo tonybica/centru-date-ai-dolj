@@ -131,3 +131,6 @@
     ao(platG, W, 3.2, ha_px, 0.207, D / 2 + ha_pz, 1); ao(platG, W, 3.2, ha_px, 0.207, -D / 2 + ha_pz, 1);
     // doi oameni: unul vine de la parcare spre intrare, altul langa usa de incarcare
     person(peopleG, xEnt - 3.4, 0.2, D / 2 + 2.3); person(peopleG, xD + 2.9, 0.2, D / 2 + 1.7);
+    // in curtea instalatiilor: masina de serviciu parcata langa locul macaralei si un tehnician la usa de pe nord
+    (function () { var g = grp(carsG); g.position.y = -0.03; car(g, accX0 - 2.1, platZ0 + 9, 4); })();
+    person(peopleG, ha_xT + 1.7, 0.2, -D / 2 - 2.6);

@@ -55,7 +55,7 @@
       rcValve(cool, rS, xr, 1.75, zRe, null, undefined, 1);
       // stalpul in T de la marginea culoarului si consolele de pe perete
       rcTPost(cool, (xl + xRc) / 2, zRe + 0.4, yBr, [xl, xRc], rS, yP);
-      [1.3, 3.3, 4.8, 6.9].forEach(function (d) { rcBracket(cool, xCW + d, zNw, yBr, 1.05, [[zWr, rS, 0], [zWb, rS, 0]]); });
+      [1.3, 3.3, 4.8, 6.9].forEach(function (d) { if (xCW + d < xl - 0.7) rcBracket(cool, xCW + d, zNw, yBr, 1.05, [[zWr, rS, 0], [zWb, rS, 0]]); });   // console doar pe bucata pe care merg tevile
       rcBracket(cool, xl, zNw, yBr, 1.4, [[zWr, rS, 0], [zWb - 0.35, rS, 1]]);
       rcBracket(cool, xRc, zNw, yBr, 1.05, [[zWr - 0.4, rS, 1]]);
       // trecerile prin perete: placa comuna, mansoane cu garnitura si guler

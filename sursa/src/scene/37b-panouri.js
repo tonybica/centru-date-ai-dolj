@@ -63,7 +63,7 @@
         tables.instanceMatrix.needsUpdate = true;
       }
 
-      // 3. invertoare pe pereti, jgheaburi de curent continuu pe acoperis si pe perete, trasee ingropate pana la caminul de la capatul santului comun (15, zCor)
+      // 3. invertoare pe pereti, jgheaburi de curent continuu pe acoperis si pe perete, trasee ingropate pana la caminul de la capatul santului comun (xCo, zCor)
       inv = grp(pvG);
       var xS = bzGet(5).x1 + 2.5, xR = laneX1 - 0.75, zL = ROADS[3][3] + 0.7, yTop = 0.05, sets = [], sS = [], sR = [];
       // jgheab culcat pe tabla, de la randul cel mai de jos de pe apa opusa, peste coama, pana dincolo de streasina peretelui cu invertoare
@@ -132,9 +132,9 @@
       sR.forEach(function (z) { zR0 = Math.min(zR0, z); zR1 = Math.max(zR1, z); });
       if (sS.length || sR.length) {                  // magistrala de pe marginea drumului de la est de teren, apoi colectorul de pe culoarul de serviciu
         seg(xR, zR0, xR, zR1, false); pit(xR, zCor, 0);
-        seg(platX1 + 0.4, zCor, xR, zCor, false); seg(15.55, zCor, platX1 - 0.15, zCor, true);
+        seg(platX1 + 0.4, zCor, xR, zCor, false); seg(xCo + 0.55, zCor, platX1 - 0.15, zCor, true);
       }
       tag(pvG, 'pv');
-      pvPath = (sS.length ? [[xS, zS1], [xS, zL], [xR, zL], [xR, zCor], [15, zCor]] : sR.length ? [[xR, sR[0]], [xR, zCor], [15, zCor]] : own ? [[own.ex, own.ez], [own.ex, zCor]] : []).concat([[xInB, zCor], [xInB, zNw]]);
+      pvPath = (sS.length ? [[xS, zS1], [xS, zL], [xR, zL], [xR, zCor], [xCo, zCor]] : sR.length ? [[xR, sR[0]], [xR, zCor], [xCo, zCor]] : own ? [[own.ex, own.ez], [own.ex, zCor]] : []).concat([[xInB, zCor], [xInB, zNw]]);
       if (lay[2]) pvA = [lay[2].r.cx, lay[2].b.h + lay[2].r.rise + 6, lay[2].r.cz];
     })();

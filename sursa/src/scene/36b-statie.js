@@ -83,12 +83,13 @@
     // santul este lasat deschis, la plecarea din post si la sosirea in tablou. Peste drumuri santul trece in tuburi, sub o fasie de beton turnat din nou.
     var en_lvW = en_kW(-en_kL / 2, en_kD / 2 - 0.8), en_lvA = en_kW(-en_kL / 2 - 1.6, en_kD / 2 - 0.8), en_gB = [platX0 - 2.1, zNw - 1.1], en_xE = xInG + 1.2, en_tw = 0.9;
     function en_onRd(x, z) { for (var q = 0; q < ROADS.length; q++) if (x > ROADS[q][0] && x < ROADS[q][1] && z > ROADS[q][2] && z < ROADS[q][3]) return true; return x > -W / 2 && x < laneX1 && z > laneZ0 && z < laneZ1; }
-    var en_rt = enRoute([TRAFO_OLD.u, TRAFO_OLD.v, en_kq, TRAFO_SZ.len, TRAFO_SZ.dep].join(), en_lvA, en_gB, function (x, z) {
+    var en_rt = enRoute([TRAFO_OLD.u, TRAFO_OLD.v, en_kq, TRAFO_SZ.len, TRAFO_SZ.dep, platX0, platX1, platZ0, accX0, accX1, bessPad ? bessPad.join() : 0].join(), en_lvA, en_gB, function (x, z) {
       var q, b;
       if (!perIn(x, z, 2)) return 2;
       for (q = 0; q < BZ.length; q++) { b = BZ[q]; if (x > b.x0 - 1.6 && x < b.x1 + 1.6 && z > b.z0 - 1.6 && z < b.z1 + 1.6) return 2; }
       if (x > platX0 - 0.95 && x < platX1 + 0.95 && z > platZ0 - 0.95 && z < platZ1 + 0.05) return 2;
       if (x > accX0 - 1 && x < accX1 + 1 && z > accZ && z < platZ0) return 2;
+      if (bessPad && x > bessPad[0] - 0.95 && x < bessPad[1] + 0.95 && z > bessPad[2] - 0.95 && z < bessPad[3] + 0.05) return 2;
       if (x > -W / 2 - 0.95 && x < W / 2 + 0.95 && z > -D / 2 - 0.05 && z < D / 2 + 7) return 2;
       if (x > RZ.sub[0] - 0.9 && x < RZ.sub[1] + 0.9 && z > RZ.sub[2] - 0.9 && z < RZ.sub[3] + 0.9) return 2;
       return en_onRd(x, z) ? 1 : 0;

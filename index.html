@@ -3162,13 +3162,16 @@ var Scene3D = (function () {
     var TRAFO_OLD = { u: 47.5, v: 47, rot: 0 };
     var TRAFO_SZ = { len: 9, dep: 4.6 };                                                                         // lungimea si adancimea postului vechi
     var en_kq = ((TRAFO_OLD.rot || 0) % 4 + 4) % 4, en_kx = TRAFO_OLD.v - UV0.v, en_kz = TRAFO_OLD.u - UV0.u, en_khx = (en_kq % 2 ? TRAFO_SZ.dep : TRAFO_SZ.len) / 2, en_khz = (en_kq % 2 ? TRAFO_SZ.len : TRAFO_SZ.dep) / 2;
-    // Instalatiile noi stau pe o platforma noua de beton, la nord de hala. Fiecare zona are dreptunghiul ei [x0, x1, z0, z1] si nu iese din el.
+    // Instalatiile noi stau pe o platforma noua de beton, la nord de hala, cat cer ele si nimic in plus (53 x 22 m). Fiecare zona are dreptunghiul ei [x0, x1, z0, z1] si nu iese din el.
     // Intre peretele de nord (z = zNw) si instalatii ramane un culoar de 4 m, cu santul comun de cabluri pe z = zCor.
-    // gen = generatorul pe gaz, cu postul lui de reglare-masurare (in vest, langa sala electrica); cool = racitoarele (in est); bess = bateriile, daca se cer (in nord-vest);
-    // sub = postul vechi cu transformatoarele existente, care NU sta pe platforma. Mijlocul platformei ramane beton liber: loc de manevra pentru macara si cisterne,
-    // cu rampa de acces dinspre drumul interior de la nord.
+    // gen = generatorul pe gaz, cu postul lui de reglare-masurare (in vest, langa sala electrica); cool = racitoarele (in est, cat mai aproape de trecerea tevilor prin perete, xCW);
+    // sub = postul vechi cu transformatoarele existente, care NU sta pe platforma. Intre generator si racitoare ramane o banda de 17 m: acolo ajunge aleea de acces
+    // dinspre drumul interior de la nord si acolo se aseaza macaraua cand se schimba un aparat (locul este hasurat cu galben si se tine liber).
+    // bess = bateriile, daca se cer: nu stau pe platforma, ci pe o placa a lor (bessPad), turnata la nord de racitoare si desenata in 37a-baterii.js. Fara baterii,
+    // acolo ramane curtea bazei.
     var zNw = -D / 2, zCor = zNw - 2.3;
-    var RZ = { sub: [en_kx - en_khx, en_kx + en_khx, en_kz - en_khz, en_kz + en_khz], gen: [-22.5, -10, -29.5, -14.5], cool: [15, 36, -30, -14], bess: [-22, 6, -45, -34] };
+    var RZ = { sub: [en_kx - en_khx, en_kx + en_khx, en_kz - en_khz, en_kz + en_khz], gen: [-22.5, -10, -29.5, -14.5], cool: [7, 28, -30, -14], bess: [3, 26, -40.5, -34] };
+    var xCo = RZ.cool[0];                                                                                        // capatul de est al santului comun: caminul de la coltul racitoarelor
     // Treceri prin peretele de nord: xInG = cablurile de la transformatoare (tabloul de sosire, cu sectiunile A si B), xInB = generator, panouri si baterii (dulapul de cabluri),
     // xCW = apa racita (teava rece la xCW, teava calda la xCW + 0.35, amandoua la inaltimea yCW, raza 0.11).
     var xInG = -17, xInB = -12.5, xCW = 11.6, yCW = 2.9;
@@ -3177,20 +3180,22 @@ var Scene3D = (function () {
     var nCool = Math.max(2, Math.ceil(p.it * 1.25 / 0.45) + 1), coolLen = 9;
     var nGen = 1, genLen = 12, genS = 1;                                                                         // un singur grup pe gaz, de circa 2 MW, doar de rezerva
     var nB = p.bess > 0 ? Math.max(1, Math.ceil(p.bess / 2.5)) : 0;
+    RZ.bess[2] = RZ.bess[3] - 6.5 - (Math.max(1, Math.ceil(nB / 2)) - 1) * 5.6;                                  // adancimea zonei bateriilor: cate un rand de 5,6 m la fiecare doua containere
     // ce trebuie sa ramana liber in baza existenta (reperul nou): 38a nu pune camioane, gramezi, pete sau stalpi peste aceste dreptunghiuri
     var CLR = [], CLRS = [];                             // CLRS = trasee inguste (cabluri ingropate, fibra): acolo doar nu se asaza obiecte; usile si petele bazei raman
     // platforma noua de beton (fata de sus la y = 0.2): curtea instalatiilor la nord, trotuarul de acces la sud, placa de fundatie a halei intre ele.
     // Originea grupului este mijlocul halei, ca in etapa de santier betonul sa se intinda din mijlocul terenului spre margini.
     var carsG = grp(root), peopleG = grp(root), lampG = grp(root);                                               // masinile si oamenii centrului, stalpii noi de iluminat: apar la sfarsitul santierului
-    var platX0 = -23, platX1 = 38, platZ0 = -47, platZ1 = zNw, platG = grp(root), slabG = grp(root), pcx = 0, pcz = 0, markG = grp(root);
+    var platX0 = -23, platX1 = 30, platZ0 = -32, platZ1 = zNw, platG = grp(root), slabG = grp(root), pcx = 0, pcz = 0, markG = grp(root);
     var pl_w = platX1 - platX0, pl_d = platZ1 - platZ0, pl_x = (platX0 + platX1) / 2, pl_z = (platZ0 + platZ1) / 2;
-    var accX0 = 7, accX1 = 14, accZ = ROADS[5][3], laneX1 = ROADS[4][0], laneZ0 = D / 2 + 6.5, laneZ1 = laneZ0 + 4.8;   // rampa spre drumul de la nord; aleea asfaltata dintre trotuar si drumul de la est
+    var accX0 = -6, accX1 = 1, accZ = ROADS[5][3], laneX1 = ROADS[4][0], laneZ0 = D / 2 + 6.5, laneZ1 = laneZ0 + 4.8;   // aleea de beton spre drumul de la nord; aleea asfaltata dintre trotuar si drumul de la est
+    var bessPad = nB ? [accX1 + 1, RZ.bess[1] + 1.5, RZ.bess[2] - 1, platZ0] : null;                            // placa bateriilor, doar daca se cer: lipita de marginea de nord a platformei, la est de aleea de acces
     platG.position.set(pcx, 0, pcz);
     box(platG, pl_w, 0.2, pl_d, SH.concrete, pl_x - pcx, 0.1, pl_z - pcz, false);
-    // bordura pe marginile de nord si de est; pe nord se intrerupe la rampa pe care urca macaraua si cisternele
-    box(platG, accX0 - platX0 + 0.15, 0.3, 0.3, SH.base, (platX0 - 0.15 + accX0) / 2 - pcx, 0.15, platZ0 - pcz, false); box(platG, platX1 + 0.15 - accX1, 0.3, 0.3, SH.base, (accX1 + platX1 + 0.15) / 2 - pcx, 0.15, platZ0 - pcz, false);
+    // bordura pe marginile de nord si de est; pe nord se intrerupe la aleea pe care vine macaraua
+    box(platG, accX0 - platX0 + 0.15, 0.3, 0.3, SH.base, (platX0 - 0.15 + accX0) / 2 - pcx, 0.15, platZ0 - pcz, false); (function (xa) { box(platG, platX1 + 0.15 - xa, 0.3, 0.3, SH.base, (xa + platX1 + 0.15) / 2 - pcx, 0.15, platZ0 - pcz, false); })(bessPad ? bessPad[1] : accX1);   // unde se lipeste placa bateriilor nu e bordura
     box(platG, 0.3, 0.3, pl_d, SH.base, platX1 - pcx, 0.15, pl_z - pcz, false);
-    (function () {                                       // rampa: de la platforma (0,2) la drumul vechi de beton
+    (function () {                                       // aleea de acces: coboara lin de la platforma (0,2) la drumul vechi de beton
       var len = platZ0 - accZ + 0.1, th = Math.atan(0.17 / len);
       box(platG, accX1 - accX0, 0.1, len / Math.cos(th), SH.concrete, (accX0 + accX1) / 2 - pcx, 0.115 - 0.05 * Math.cos(th), platZ0 - len / 2 - pcz, false, [-th, 0, 0]);
       for (var q = 0; q < 2; q++) bollard(platG, (q ? accX1 + 0.5 : accX0 - 0.5) - pcx, platZ0 + 0.6 - pcz);
@@ -3198,8 +3203,19 @@ var Scene3D = (function () {
     box(platG, W, 0.2, 6.5, SH.concrete, -pcx, 0.1, D / 2 + 3.25 - pcz, false);                                   // trotuarul de la sud
     box(slabG, W - 0.06, 0.29, D - 0.06, SH.concrete, 0, 0.145, 0, false);                                        // placa de fundatie a halei (podeaua tehnica vine peste ea); grup separat: in santier se toarna prima
     box(platG, laneX1 + W / 2, 0.06, laneZ1 - laneZ0, SH.asphalt, (laneX1 - W / 2) / 2 - pcx, 0.03, (laneZ0 + laneZ1) / 2 - pcz, false);   // aleea de acces: din drumul de la est pana in fata trotuarului
-    for (i = 1; i < 10; i++) flat(platG, 0.04, pl_d, SH.dark, platX0 + i * pl_w / 10 - pcx, 0.203, pl_z - pcz);          // rosturile de dilatare
-    for (i = 1; i < 6; i++) flat(platG, pl_w, 0.04, SH.dark, pl_x - pcx, 0.203, platZ0 + i * pl_d / 6 - pcz);
+    var pl_nx = Math.round(pl_w / 5.9), pl_nz = Math.round(pl_d / 5.5);
+    for (i = 1; i < pl_nx; i++) flat(platG, 0.04, pl_d, SH.dark, platX0 + i * pl_w / pl_nx - pcx, 0.203, pl_z - pcz);    // rosturile de dilatare
+    for (i = 1; i < pl_nz; i++) flat(platG, pl_w, 0.04, SH.dark, pl_x - pcx, 0.203, platZ0 + i * pl_d / pl_nz - pcz);
+    (function () {                                       // locul macaralei, in capatul aleii de acces: chenar galben cu hasuri, se tine liber
+      var xa = accX0 + 0.5, xb = accX1 - 0.5, za = platZ0 + 2.6, zb = platZ0 + 13.4, y = 0.205, c, x0h, x1h, lw = 0.12;
+      flat(platG, xb - xa, lw, SH.stripe, (xa + xb) / 2 - pcx, y, za - pcz); flat(platG, xb - xa, lw, SH.stripe, (xa + xb) / 2 - pcx, y, zb - pcz);
+      flat(platG, lw, zb - za, SH.stripe, xa - pcx, y, (za + zb) / 2 - pcz); flat(platG, lw, zb - za, SH.stripe, xb - pcx, y, (za + zb) / 2 - pcz);
+      for (c = xa - zb + 1.5; c < xb - za - 0.6; c += 1.5) {                                                        // hasurile: drepte x = z + c, taiate la chenar
+        x0h = Math.max(za + c, xa + 0.1); x1h = Math.min(zb + c, xb - 0.1); if (x1h - x0h < 0.4) continue;
+        flat(platG, (x1h - x0h) * Math.SQRT2, lw, SH.stripe, (x0h + x1h) / 2 - pcx, y, (x0h + x1h) / 2 - c - pcz, -Math.PI / 4);
+      }
+    })();
+    if (bessPad) CLR.push([bessPad[0] - 0.5, bessPad[1] + 3.4, bessPad[2] - 1.5, bessPad[3]]);
     CLR.push([platX0 - 6, platX1 + 3.4, platZ0 - 1.9, platZ1], [-W / 2 - 6, laneX1 - 0.1, -D / 2, laneZ1 + 4], [platX0 - 6, platX0, platZ0 - 6, platZ0], [accX0 - 1, accX1 + 1, accZ - 0.2, platZ0]);
     // traseele fibrei (39b-fluxuri.js): A iese spre vest, pe sub gardul dinspre calea ferata, si merge de-a lungul ei; B merge pe sub drumurile interioare pana la poarta
     // si de acolo la strada. In sirul de camioane de la gard ramane un loc liber peste traseul A.
@@ -3347,6 +3363,9 @@ var Scene3D = (function () {
     ao(platG, W, 3.2, ha_px, 0.207, D / 2 + ha_pz, 1); ao(platG, W, 3.2, ha_px, 0.207, -D / 2 + ha_pz, 1);
     // doi oameni: unul vine de la parcare spre intrare, altul langa usa de incarcare
     person(peopleG, xEnt - 3.4, 0.2, D / 2 + 2.3); person(peopleG, xD + 2.9, 0.2, D / 2 + 1.7);
+    // in curtea instalatiilor: masina de serviciu parcata langa locul macaralei si un tehnician la usa de pe nord
+    (function () { var g = grp(carsG); g.position.y = -0.03; car(g, accX0 - 2.1, platZ0 + 9, 4); })();
+    person(peopleG, ha_xT + 1.7, 0.2, -D / 2 - 2.6);
 
     // interior: sala electrica (vest), sala de date (mijloc), birouri si dispecerat (est)
     var partG = grp(bld), elec = grp(bld), itg = grp(bld), itx = grp(itg);
@@ -3877,7 +3896,7 @@ var Scene3D = (function () {
       rcValve(cool, rS, xr, 1.75, zRe, null, undefined, 1);
       // stalpul in T de la marginea culoarului si consolele de pe perete
       rcTPost(cool, (xl + xRc) / 2, zRe + 0.4, yBr, [xl, xRc], rS, yP);
-      [1.3, 3.3, 4.8, 6.9].forEach(function (d) { rcBracket(cool, xCW + d, zNw, yBr, 1.05, [[zWr, rS, 0], [zWb, rS, 0]]); });
+      [1.3, 3.3, 4.8, 6.9].forEach(function (d) { if (xCW + d < xl - 0.7) rcBracket(cool, xCW + d, zNw, yBr, 1.05, [[zWr, rS, 0], [zWb, rS, 0]]); });   // console doar pe bucata pe care merg tevile
       rcBracket(cool, xl, zNw, yBr, 1.4, [[zWr, rS, 0], [zWb - 0.35, rS, 1]]);
       rcBracket(cool, xRc, zNw, yBr, 1.05, [[zWr - 0.4, rS, 1]]);
       // trecerile prin perete: placa comuna, mansoane cu garnitura si guler
@@ -3915,8 +3934,8 @@ var Scene3D = (function () {
       box(g, 1.1, 0.07, 1.1, SH.base, x - ox, y + 0.035, z - oz, false); box(g, 0.78, 0.02, 0.78, SH.dark, x - ox, y + 0.08, z - oz, false);
     }
     // santul comun de cabluri de pe culoarul de serviciu (z = zCor), cu camine la fiecare ramificatie. Tine de platforma: apare odata cu ea.
-    // Porneste din dreptul dulapului de cabluri (xInB); daca exista baterii, incepe mai la vest, de la canalul lor.
-    var en_tx0 = nB ? RZ.bess[0] + 1.7 : xInB, en_tx1 = 15;
+    // Merge din dreptul dulapului de cabluri (xInB) pana la caminul de la coltul racitoarelor (xCo); canalul bateriilor, daca exista, intra in el pe parcurs.
+    var en_tx0 = xInB, en_tx1 = xCo;
     en_lid(platG, en_tx0, zCor, en_tx1, zCor, 0.2, pcx, pcz);
     en_pit(platG, xInB, zCor, 0.2, pcx, pcz); en_pit(platG, en_tx1, zCor, 0.2, pcx, pcz);
     en_lid(platG, xInB, zCor + 0.55, xInB, zNw - 0.9, 0.2, pcx, pcz);                                              // ramura spre dulapul de cabluri de pe perete
@@ -3930,7 +3949,7 @@ var Scene3D = (function () {
     (function () {
       var xc = platX0 + 1.1, zc = en_gzp - 1.23, out = gasPRM(gasG, xc, zc, platX0, en_gy), xg = en_gs.gas[0], n = Math.ceil((xg - xc - 1.4) / 2.1) + 1, q;
       gasPipe(gen, [out, [xc, en_gy, en_gzp], [xg, en_gy, en_gzp]], 0.057);
-      for (q = 0; q < n; q++) gasSupport(gen, xc + 0.8 + (xg - xc - 1.4) * q / (n - 1), 0.2, en_gzp, en_gy, 0.057);      // suporti la cel mult 2,1 m, feriti de canalul bateriilor
+      for (q = 0; q < n; q++) gasSupport(gen, xc + 0.8 + (xg - xc - 1.4) * q / (n - 1), 0.2, en_gzp, en_gy, 0.057);      // suporti la cel mult 2,1 m
       // stalpisori de protectie: la capatul cu radiatorul si in fata rampei de gaz
       bollard(gen, en_gx - 1.0, en_gz - genLen / 2 - 0.9); bollard(gen, en_gx + 1.0, en_gz - genLen / 2 - 0.9);
       bollard(gen, xg - 0.55, en_gzp - 0.7); bollard(gen, xg - 0.55, en_gzp + 0.7);
@@ -4025,12 +4044,13 @@ var Scene3D = (function () {
     // santul este lasat deschis, la plecarea din post si la sosirea in tablou. Peste drumuri santul trece in tuburi, sub o fasie de beton turnat din nou.
     var en_lvW = en_kW(-en_kL / 2, en_kD / 2 - 0.8), en_lvA = en_kW(-en_kL / 2 - 1.6, en_kD / 2 - 0.8), en_gB = [platX0 - 2.1, zNw - 1.1], en_xE = xInG + 1.2, en_tw = 0.9;
     function en_onRd(x, z) { for (var q = 0; q < ROADS.length; q++) if (x > ROADS[q][0] && x < ROADS[q][1] && z > ROADS[q][2] && z < ROADS[q][3]) return true; return x > -W / 2 && x < laneX1 && z > laneZ0 && z < laneZ1; }
-    var en_rt = enRoute([TRAFO_OLD.u, TRAFO_OLD.v, en_kq, TRAFO_SZ.len, TRAFO_SZ.dep].join(), en_lvA, en_gB, function (x, z) {
+    var en_rt = enRoute([TRAFO_OLD.u, TRAFO_OLD.v, en_kq, TRAFO_SZ.len, TRAFO_SZ.dep, platX0, platX1, platZ0, accX0, accX1, bessPad ? bessPad.join() : 0].join(), en_lvA, en_gB, function (x, z) {
       var q, b;
       if (!perIn(x, z, 2)) return 2;
       for (q = 0; q < BZ.length; q++) { b = BZ[q]; if (x > b.x0 - 1.6 && x < b.x1 + 1.6 && z > b.z0 - 1.6 && z < b.z1 + 1.6) return 2; }
       if (x > platX0 - 0.95 && x < platX1 + 0.95 && z > platZ0 - 0.95 && z < platZ1 + 0.05) return 2;
       if (x > accX0 - 1 && x < accX1 + 1 && z > accZ && z < platZ0) return 2;
+      if (bessPad && x > bessPad[0] - 0.95 && x < bessPad[1] + 0.95 && z > bessPad[2] - 0.95 && z < bessPad[3] + 0.05) return 2;
       if (x > -W / 2 - 0.95 && x < W / 2 + 0.95 && z > -D / 2 - 0.05 && z < D / 2 + 7) return 2;
       if (x > RZ.sub[0] - 0.9 && x < RZ.sub[1] + 0.9 && z > RZ.sub[2] - 0.9 && z < RZ.sub[3] + 0.9) return 2;
       return en_onRd(x, z) ? 1 : 0;
@@ -4106,11 +4126,19 @@ var Scene3D = (function () {
     var gridPath = en_hv.concat([en_kW(en_kL / 2 - 1.5, 0), en_kW(-en_kL / 2 + 1.5, en_kD / 2 - 0.8), en_lvW], en_rt, [[xInG, zNw - 1.1], [xInG, zNw]]);
     tag(sub, 'sub');
 
-    // baterii mari de stocare: varianta de baza nu are (nB = 0) si atunci nu se deseneaza nimic. Daca se cer, stau in RZ.bess, cate doua containere pe rand,
-    // cu statia de conversie la capatul de vest; cablurile merg prin canal spre sud, pe langa postul de gaz (pe sub teava lui, care sta pe suporti), pana la santul comun.
+    // baterii mari de stocare: varianta de baza nu are (nB = 0) si atunci nu se deseneaza nimic. Daca se cer, stau in RZ.bess, pe placa lor de beton (bessPad),
+    // lipita de marginea de nord a platformei, cate doua containere pe rand, cu statia de conversie la capatul de vest; cablurile merg prin canal spre sud,
+    // prin banda libera dintre generator si racitoare, pana la santul comun.
     var bess = grp(root), bessI = null, bessZ = RZ.bess, bessA = null, bessPath = null;
     if (nB) {
       var en_bx = RZ.bess[0] + 1.7, en_bz = RZ.bess[3] - 3.2, en_brow = Math.ceil(nB / 2), en_bza = Math.max(RZ.bess[2] + 0.2, en_bz - (en_brow - 1) * 5.6 - 2.3), en_bF = [RZ.bess[0] + 0.2, RZ.bess[1] - 0.2, en_bza, RZ.bess[3] - 0.2];
+      (function () {                                     // placa de beton a bateriilor, cu bordura pe nord si pe est si cu rosturi
+        var P = bessPad, w = P[1] - P[0], d = P[3] - P[2], nx = Math.round(w / 5.9), nz = Math.max(2, Math.round(d / 5)), q;
+        box(bess, w, 0.2, d, SH.concrete, (P[0] + P[1]) / 2, 0.1, (P[2] + P[3]) / 2, false);
+        box(bess, w + 0.15, 0.3, 0.3, SH.base, (P[0] + P[1] + 0.15) / 2, 0.15, P[2], false); box(bess, 0.3, 0.3, d, SH.base, P[1], 0.15, (P[2] + P[3]) / 2, false);
+        for (q = 1; q < nx; q++) flat(bess, 0.04, d, SH.dark, P[0] + q * w / nx, 0.203, (P[2] + P[3]) / 2);
+        for (q = 1; q < nz; q++) flat(bess, w, 0.04, SH.dark, (P[0] + P[1]) / 2, 0.203, P[2] + q * d / nz);
+      })();
       bessI = inst(bess, bessTpl(), nB);
       for (i = 0; i < nB; i++) { mtx.compose(pos.set(en_bx + 6.7 + (i % 2) * 9.8, 0.2, en_bz - Math.floor(i / 2) * 5.6), q0, one); bessI.setMatrixAt(i, mtx); }
       box(bess, en_bF[1] - en_bF[0] - 0.16, 0.06, en_bF[3] - en_bF[2] - 0.16, SH.gravel, (en_bF[0] + en_bF[1]) / 2, 0.23, (en_bF[2] + en_bF[3]) / 2, false);
@@ -4204,7 +4232,7 @@ var Scene3D = (function () {
         tables.instanceMatrix.needsUpdate = true;
       }
 
-      // 3. invertoare pe pereti, jgheaburi de curent continuu pe acoperis si pe perete, trasee ingropate pana la caminul de la capatul santului comun (15, zCor)
+      // 3. invertoare pe pereti, jgheaburi de curent continuu pe acoperis si pe perete, trasee ingropate pana la caminul de la capatul santului comun (xCo, zCor)
       inv = grp(pvG);
       var xS = bzGet(5).x1 + 2.5, xR = laneX1 - 0.75, zL = ROADS[3][3] + 0.7, yTop = 0.05, sets = [], sS = [], sR = [];
       // jgheab culcat pe tabla, de la randul cel mai de jos de pe apa opusa, peste coama, pana dincolo de streasina peretelui cu invertoare
@@ -4273,10 +4301,10 @@ var Scene3D = (function () {
       sR.forEach(function (z) { zR0 = Math.min(zR0, z); zR1 = Math.max(zR1, z); });
       if (sS.length || sR.length) {                  // magistrala de pe marginea drumului de la est de teren, apoi colectorul de pe culoarul de serviciu
         seg(xR, zR0, xR, zR1, false); pit(xR, zCor, 0);
-        seg(platX1 + 0.4, zCor, xR, zCor, false); seg(15.55, zCor, platX1 - 0.15, zCor, true);
+        seg(platX1 + 0.4, zCor, xR, zCor, false); seg(xCo + 0.55, zCor, platX1 - 0.15, zCor, true);
       }
       tag(pvG, 'pv');
-      pvPath = (sS.length ? [[xS, zS1], [xS, zL], [xR, zL], [xR, zCor], [15, zCor]] : sR.length ? [[xR, sR[0]], [xR, zCor], [15, zCor]] : own ? [[own.ex, own.ez], [own.ex, zCor]] : []).concat([[xInB, zCor], [xInB, zNw]]);
+      pvPath = (sS.length ? [[xS, zS1], [xS, zL], [xR, zL], [xR, zCor], [xCo, zCor]] : sR.length ? [[xR, sR[0]], [xR, zCor], [xCo, zCor]] : own ? [[own.ex, own.ez], [own.ex, zCor]] : []).concat([[xInB, zCor], [xInB, zNw]]);
       if (lay[2]) pvA = [lay[2].r.cx, lay[2].b.h + lay[2].r.rise + 6, lay[2].r.cz];
     })();
 

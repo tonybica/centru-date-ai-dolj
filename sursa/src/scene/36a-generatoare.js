@@ -13,8 +13,8 @@
       box(g, 1.1, 0.07, 1.1, SH.base, x - ox, y + 0.035, z - oz, false); box(g, 0.78, 0.02, 0.78, SH.dark, x - ox, y + 0.08, z - oz, false);
     }
     // santul comun de cabluri de pe culoarul de serviciu (z = zCor), cu camine la fiecare ramificatie. Tine de platforma: apare odata cu ea.
-    // Porneste din dreptul dulapului de cabluri (xInB); daca exista baterii, incepe mai la vest, de la canalul lor.
-    var en_tx0 = nB ? RZ.bess[0] + 1.7 : xInB, en_tx1 = 15;
+    // Merge din dreptul dulapului de cabluri (xInB) pana la caminul de la coltul racitoarelor (xCo); canalul bateriilor, daca exista, intra in el pe parcurs.
+    var en_tx0 = xInB, en_tx1 = xCo;
     en_lid(platG, en_tx0, zCor, en_tx1, zCor, 0.2, pcx, pcz);
     en_pit(platG, xInB, zCor, 0.2, pcx, pcz); en_pit(platG, en_tx1, zCor, 0.2, pcx, pcz);
     en_lid(platG, xInB, zCor + 0.55, xInB, zNw - 0.9, 0.2, pcx, pcz);                                              // ramura spre dulapul de cabluri de pe perete
@@ -28,7 +28,7 @@
     (function () {
       var xc = platX0 + 1.1, zc = en_gzp - 1.23, out = gasPRM(gasG, xc, zc, platX0, en_gy), xg = en_gs.gas[0], n = Math.ceil((xg - xc - 1.4) / 2.1) + 1, q;
       gasPipe(gen, [out, [xc, en_gy, en_gzp], [xg, en_gy, en_gzp]], 0.057);
-      for (q = 0; q < n; q++) gasSupport(gen, xc + 0.8 + (xg - xc - 1.4) * q / (n - 1), 0.2, en_gzp, en_gy, 0.057);      // suporti la cel mult 2,1 m, feriti de canalul bateriilor
+      for (q = 0; q < n; q++) gasSupport(gen, xc + 0.8 + (xg - xc - 1.4) * q / (n - 1), 0.2, en_gzp, en_gy, 0.057);      // suporti la cel mult 2,1 m
       // stalpisori de protectie: la capatul cu radiatorul si in fata rampei de gaz
       bollard(gen, en_gx - 1.0, en_gz - genLen / 2 - 0.9); bollard(gen, en_gx + 1.0, en_gz - genLen / 2 - 0.9);
       bollard(gen, xg - 0.55, en_gzp - 0.7); bollard(gen, xg - 0.55, en_gzp + 0.7);
